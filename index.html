@@ -1,0 +1,2501 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Agrigon</title>
+<meta name="theme-color" content="#0F2A4A">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Agrigon">
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAH3UlEQVR42u2ZaVRURxaAa3nvddMC0rRAoNk1mGh0MjomR+KSxJZFJWERFxADYtRJDGbcYxYTNVEnC0GjJ4Ij5jDgDEYZFRkyigvGYDAkEuISGRcEtKEVEVB6eVV3fjxtF8Dx5+TMu7/eqap7q7777lLnFO49YBz6LQtBv3FRAVQAFUAFUAFUABVABVABVAAVQAVQAVQAFUAF+J8BIAQjhN5+I2VP7uqBYSHOkXsFY9yTRYyxMuv86DrVnRYiBBGC8ENt/ncAjDHnYNC7z5w6fuQzg5NixyCECL67jFJCCAYAjLFAKcaYUqJYJwRjjAEAAJQ1APCAFgAo6wnBil8wRpQiAMQ54hwBQpTedSWlhFLiVOzqygcBKCEY4/ioUTa7Y83GgqRYkyQKMmNOBzDGOQfloDJjAMAYV07MOQCAViMhhDgHrUYSBUE5h6LltAAAnIMyAoAYQ5KI+xk1ff0khBBjt/8w58AYZ4zfu/UDDMIDABw4ACTHjT18rHp97s6lryW9GD7km/LjlBDGOQBMi49InzLO+JhXW/vN3fuOZm7evvzN1OKy7w5VnAj/w1OrFqWHBPh23OzMWL5uzHNDAvy8U+ev4RyiX3g2Iy2hb7DRZrMfPV6z7M85yXFjbTZbdsFerUiWJhnSo/QihvabrNWO1u24lrf/BsYoOS4iJOCx9o5bryZN0EjS0R9q3vn4L/WXm3sEULwYaPR5emC/D9fndVqtP52sTZs8rvRwpTK79bNlMabw/KJ9WwtLfX0MqROjxo8Z3j80oKrm1yB/n+LcNf8qr8zM2e7mqqs5cz4lPiLAzxsA3smYvnD25JIDxz5an+faS5ccazpUmKXRCEcqf8ku2Fu0KmjIE9oPcszNrXLCKHfG4PM3jWFG7btfNT09oO/MqRNaWtu/zNt1o70jbVL0wb9/bpo6/2KDuQcATDhi0+LHXmww7zvyA0Jo9Rf5eVlve3l6WFpa56VPjDGFj07MqD51TlmfmVO4I3tlWIj/5aZrc1Pjz16on/L6inuzpfnq9aGDwhbOnpycsWpvWYUy/sXWnetXzEtJiDhdWzfDJA0f7Dok7dfzZrtAsWmo6/CnXHbsb3ljinf+/iuWa61Wq310Yobi9U35e6pKctYsmz3ltQ+6B2CcY4xjI0cKlK5cmC5Q6uKi0UjimBFD/rb7QEZaQubm7dWnzmkkUWaMEmKzO+YtX1dVkqPViL5ehmM/nsIYayQRAOwOWYnajBkJh4+d2FtWIQqCkvoOWV6wckNc1Ehfb8Ok/u4bCprOm+1akVgdfE7WlRGDdIzBE/7amRG9bkji+bqG+svNkigQQqw2+85/lsdHj+oxhADg9wMffzzYWFl9ZsQzgyghnTZ7wxXLlJfGFBYf7KXTHq8+QymRGXOmcl1DU6fVJoqCQ5Y55wAgy0wxxRh3c9X10ffes/87gVIl6ZVQtDvkukazv7fOoKU/XrBSgmQGCCFC0Lc1txBCp+vtYUZNtVV0yAxjLDNGOCiZ7XA4HpbEyXFjLzU2RyYvdI6YRgz9etMK7z76Jsv1QKMPY1wjiZwDJYQDd3fTSaIoO1jXAkcp6ey01Xc29wv2lxnTSCIHjjHGCHPEvAz6EydrOzAE9hEYRxoBMUAAWCthq50HGITGJtkhyoQi5b8pTrndMnoqo6IgxEePytv5DcZYEgWlBh+p/LnjZmf0889mF+xZPGeqVivZ7A7FnZzDglmTKSU2h6PbRkMIydlWPDnmhQA/b5vdoZRFmbGUhAhvg0ddQ3Px9x1zE70EjGwyACAAsNp5f38xfKQh72AHxhjxLkbv9JZuACJGD/P0cNu264ByPsY4Rthmd3xdcjhjRsKGr4r+fbHx+11fTjANDwnwHToobMsnS5JiTbc6rRpJ6tqeGeN6D7dDFSeKSo9U/GPj9ImRoYF+A8KCVy+ZtXJhutl81auPx+rtHTaGyrJCh4W5aCXi6kJeDnc7kBVaWna1/BTS93bjXVstIT2GUGpi1NHjNY1mi1JPEUKAACGUW1iSmhg1+Mm+L6W/lfne3M1rF3PggiD8dLI2evqS4tzVWo0oy8zZcZyecjhkjHH6orVLX09esWCGJAqU0kazJf7Vd1ctSndz0d60kcj55zb+yW/fx0FtbTIlSOcq5Ja2Lsm2YIw554yz+2wi4Pfvgu99Iwvy92lrv9Xa1nE34O5IaKBfa1t7S2s7Qsigd/fx8rRa7ecvXfY2eJwtz49KWXzh0mWMsdnSojRphJCvjwEAzM0tigWdizbQ6MMZO3uhASFkrip6PzN30193K9s8GaT5XbCmU0ZVZ281WGRFxcvTQ6uVlBqqmDXo3XvpXC41NnUP8JD7mXKmAWHBAHC6ts45tXvLRwF+3sPGz1YqTLcSaPTx8uxdVXPWObJ22Zy0SdEDX3zl6vUbhCDO7/MXJbcvRY8iD3ZiJZO6pA0IlDLOZyXFvDIxclP+np9Pn/P0cJ8WZ/Iy6GNmvCUzpiy4VxdjTAmRGYsxhX+4eOa2XWXfHq/RaqSXI54bPnRg0tyVlpZWQjC7U0AxxggBcOSMEeUO6rxEdT/y6M+sivIfU2JTEiI441Sgv5y5sPyzLQ1X7uZMT38vcfzzc1PjJVEglJibr7336ZbqU+ceovXogtV3YhVABVABVAAVQAVQAVQAFUAFUAFUABVABVABVID/S4D/ADOg2+zLyU6tAAAAAElFTkSuQmCC">
+<style>
+
+:root{
+  --green:#1F6FD1;
+  --green-dark:#0F2A4A;
+  --green-light:#E8F1FD;
+  --yellow:#F2C75C;
+  --yellow-soft:#FFF5D9;
+  --ink:#142033;
+  --ink-soft:#5A6678;
+  --line:#DCE3EC;
+  --bg:#F3F6FB;
+  --card:#FFFFFF;
+  --danger:#D6483A;
+  --radius:14px;
+  --shadow:0 1px 3px rgba(15,30,55,.08), 0 1px 2px rgba(15,30,55,.06);
+  --shadow-lg:0 8px 24px rgba(15,30,55,.14);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+  -webkit-tap-highlight-color:transparent;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+img{max-width:100%;}
+button,input,select,textarea{font-family:inherit;font-size:16px;}
+button{cursor:pointer;}
+a{color:var(--green-dark);}
+[hidden]{display:none!important;}
+
+/* ---------- Layout shell ---------- */
+.app{max-width:900px;margin:0 auto;min-height:100vh;background:var(--bg);}
+.topbar{
+  position:sticky;top:0;z-index:20;
+  padding-top:calc(10px + env(safe-area-inset-top)) !important;
+  background:var(--ink);
+  background:linear-gradient(135deg,#0B1F38,#0F2A4A 60%,#163A6B);
+  color:#fff;
+  padding:10px 14px;
+  display:flex;align-items:center;gap:10px;
+  box-shadow:var(--shadow);
+}
+.topbar img{height:34px;display:block;}
+.topbar .spacer{flex:1;}
+.consultor-chip{cursor:pointer;
+  display:flex;align-items:center;gap:8px;
+  background:rgba(255,255,255,.1);
+  border:1px solid rgba(255,255,255,.18);
+  padding:6px 10px;border-radius:999px;
+  font-size:13px;
+}
+.consultor-chip button{
+  background:none;border:none;color:var(--yellow);
+  font-size:12px;padding:0;text-decoration:underline;
+}
+.consultor-dot{width:8px;height:8px;border-radius:50%;background:var(--yellow);}
+.online-dot{width:8px;height:8px;border-radius:50%;background:#5BB6FF;box-shadow:0 0 0 2px rgba(91,182,255,.3);}
+.online-dot.off{background:#C13838;box-shadow:0 0 0 2px rgba(193,56,56,.25);}
+
+main{padding:14px 14px 100px;}
+.main-tabs{
+  position:sticky;top:0;z-index:19;
+  background:var(--bg);padding:10px 14px 0;margin:0;
+  border-bottom:1px solid var(--line);
+}
+.main-tabs .tab{flex:1 0 auto;justify-content:center;padding:9px 11px;}
+.main-tabs .tab.active{background:var(--green-dark);border-color:var(--green-dark);color:#fff;}
+
+.hstack{display:flex;align-items:center;gap:8px;}
+.vstack{display:flex;flex-direction:column;gap:8px;}
+.grow{flex:1;}
+
+/* ---------- Buttons ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  border-radius:10px;border:1px solid var(--line);
+  background:#fff;color:var(--ink);
+  padding:10px 14px;font-weight:600;font-size:14px;
+  transition:transform .05s ease;
+}
+.btn:active{transform:scale(.97);}
+.btn-primary{background:var(--green);border-color:var(--green);color:#fff;}
+.btn-primary:hover{background:var(--green-dark);}
+.btn-yellow{background:var(--yellow);border-color:var(--yellow);color:var(--green-dark);}
+.btn-ghost{background:transparent;border-color:transparent;color:var(--green-dark);}
+.btn-danger{background:#fff;border-color:var(--danger);color:var(--danger);}
+.btn-sm{padding:6px 10px;font-size:13px;border-radius:8px;}
+.btn-block{width:100%;}
+.btn:disabled{opacity:.5;pointer-events:none;}
+.fab{
+  position:fixed;right:18px;bottom:22px;z-index:30;
+  width:56px;height:56px;border-radius:50%;
+  background:var(--green);color:#fff;border:none;
+  box-shadow:var(--shadow-lg);
+  font-size:28px;line-height:1;
+  display:flex;align-items:center;justify-content:center;
+  max-width:calc(900px - 36px);
+}
+.fab-wrap{max-width:900px;margin:0 auto;position:relative;}
+
+/* ---------- Cards ---------- */
+.card{
+  background:var(--card);border:1px solid var(--line);
+  border-radius:var(--radius);padding:14px;box-shadow:var(--shadow);
+}
+.section-title{
+  font-size:13px;text-transform:uppercase;letter-spacing:.04em;
+  color:var(--ink-soft);font-weight:700;margin:18px 0 8px;
+}
+.section-title:first-child{margin-top:0;}
+
+/* ---------- Name gate ---------- */
+.gate{
+  min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:linear-gradient(160deg,#0B1F38,#0F2A4A 55%,#163A6B);
+  padding:24px;text-align:center;
+}
+.gate img{width:min(320px,80vw);margin-bottom:8px;}
+.gate-card{
+  background:#fff;border-radius:16px;padding:22px;width:100%;max-width:360px;
+  box-shadow:var(--shadow-lg);margin-top:18px;
+}
+.gate-card h2{margin:0 0 4px;font-size:18px;color:var(--ink);}
+.gate-card p{margin:0 0 16px;font-size:13px;color:var(--ink-soft);}
+.field{margin-bottom:12px;text-align:left;}
+.field label{display:block;font-size:12.5px;font-weight:600;color:var(--ink-soft);margin-bottom:4px;}
+.field input,.field select,.field textarea{
+  width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;
+  background:#fff;color:var(--ink);
+}
+.field input:focus,.field select:focus,.field textarea:focus{
+  outline:none;border-color:var(--green);
+}
+.field textarea{resize:vertical;min-height:60px;}
+.field-hint{font-size:11.5px;color:var(--ink-soft);margin-top:3px;}
+.field-computed{
+  background:var(--green-light);border:1px dashed var(--green);
+  border-radius:10px;padding:8px 10px;font-size:13px;color:var(--green-dark);font-weight:600;
+}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+@media (max-width:420px){.grid2{grid-template-columns:1fr;}}
+
+/* ---------- Dashboard ---------- */
+.filters{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px;-webkit-overflow-scrolling:touch;}
+.filters select,.filters input{
+  border:1.5px solid var(--line);border-radius:999px;padding:8px 12px;background:#fff;
+  font-size:13px;white-space:nowrap;flex:none;min-width:120px;
+}
+.searchbar{display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:10px;}
+.searchbar input{border:none;flex:1;outline:none;padding:0;}
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px;}
+.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 8px;text-align:center;}
+.stat b{display:block;font-size:18px;color:var(--green-dark);}
+.stat span{font-size:10.5px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.03em;}
+@media (max-width:480px){.stat-row{grid-template-columns:repeat(2,1fr);}}
+
+.campo-card{
+  background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+  padding:12px 14px;margin-bottom:10px;box-shadow:var(--shadow);
+  display:flex;flex-direction:column;gap:6px;
+}
+.campo-card:active{transform:scale(.995);}
+.campo-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;}
+.campo-material{font-weight:700;font-size:15.5px;}
+.campo-sub{font-size:12.5px;color:var(--ink-soft);}
+.badge{
+  font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:999px;
+  text-transform:uppercase;letter-spacing:.03em;white-space:nowrap;
+}
+.badge-implantacao{background:#FFF6C4;color:#8A6D00;}
+.badge-estande{background:#E7F0FF;color:#2453A8;}
+.badge-dev{background:#F1E7FF;color:#6B2FA8;}
+.badge-colheita{background:var(--green-light);color:var(--green-dark);}
+.badge-danger{background:#F3E3E1;color:#8A3B2E;}
+.progress-track{height:5px;border-radius:999px;background:var(--line);overflow:hidden;}
+.progress-fill{height:100%;background:var(--green);}
+.campo-meta{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--ink-soft);}
+.empty-state{text-align:center;padding:40px 20px;color:var(--ink-soft);}
+.empty-state div.big{font-size:34px;margin-bottom:6px;}
+
+/* ---------- Campo detail ---------- */
+.detail-header{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+.detail-header h1{font-size:17px;margin:0;flex:1;}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:14px;-webkit-overflow-scrolling:touch;}
+.tab{
+  flex:none;padding:9px 13px;border-radius:10px;border:1.5px solid var(--line);
+  background:#fff;font-size:13px;font-weight:600;color:var(--ink-soft);
+  display:flex;align-items:center;gap:6px;
+}
+.tab.active{background:var(--green-dark);border-color:var(--green-dark);color:#fff;}
+.tab .num{
+  width:18px;height:18px;border-radius:50%;background:var(--line);color:var(--ink-soft);
+  font-size:10.5px;display:flex;align-items:center;justify-content:center;
+}
+.tab.active .num{background:var(--yellow);color:var(--green-dark);}
+.tab.done .num{background:var(--green);color:#fff;}
+.tabpanel{display:none;}
+.tabpanel.active{display:block;}
+.calc-box{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;}
+@media (max-width:420px){.calc-box{grid-template-columns:1fr;}}
+.calc-item{background:var(--green-light);border-radius:10px;padding:8px 10px;}
+.calc-item b{display:block;font-size:16px;color:var(--green-dark);}
+.calc-item span{font-size:11px;color:var(--ink-soft);}
+.avaliacao-item{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:#F8FAFD;}
+.avaliacao-item .hstack{justify-content:space-between;}
+.sanidade-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;}
+@media (max-width:420px){.sanidade-grid{grid-template-columns:1fr;}}
+.chip-select{display:flex;gap:6px;flex-wrap:wrap;}
+.chip-opt{
+  border:1.5px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12.5px;
+  background:#fff;color:var(--ink-soft);font-weight:600;
+}
+.chip-opt.sel{background:var(--green);border-color:var(--green);color:#fff;}
+.chip-opt.sel-danger{background:var(--danger);border-color:var(--danger);color:#fff;}
+.map-pin-box{
+  border:1.5px dashed var(--green);border-radius:12px;padding:10px;background:var(--green-light);
+  display:flex;align-items:center;gap:10px;font-size:13px;
+}
+#miniMap{width:100%;height:260px;border-radius:10px;margin-top:8px;display:none;}
+
+/* ---------- Modal ---------- */
+.modal-backdrop{
+  position:fixed;inset:0;background:rgba(8,18,35,.5);z-index:50;
+  display:flex;align-items:flex-end;justify-content:center;
+}
+@media (min-width:640px){.modal-backdrop{align-items:center;}}
+.modal{
+  background:#fff;border-radius:18px 18px 0 0;padding:18px;width:100%;max-width:480px;
+  max-height:88vh;overflow-y:auto;box-shadow:var(--shadow-lg);
+}
+@media (min-width:640px){.modal{border-radius:18px;}}
+.modal.wide{max-width:720px;}
+.modal h3{margin:0 0 4px;font-size:16px;}
+.modal .close{position:absolute;}
+
+.table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:4px;}
+.data-table{border-collapse:collapse;width:100%;font-size:12.5px;}
+.data-table th,.data-table td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;}
+.data-table th{background:var(--green-light);color:var(--green-dark);font-weight:700;}
+.data-table tr:last-child td{border-bottom:none;}
+.toast{
+  position:fixed;left:50%;bottom:26px;transform:translateX(-50%);
+  background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;
+  font-size:13.5px;box-shadow:var(--shadow-lg);z-index:99;opacity:0;transition:opacity .2s;
+  pointer-events:none;
+}
+.toast.show{opacity:1;}
+
+
+/* ---------- Catálogo do protocolo ---------- */
+.cat-row{padding:10px 0;border-bottom:1px solid var(--line);}
+.cat-row.cat-excl{opacity:.6;}
+.cat-num{width:62px;flex:none;padding:7px 8px;border:1.5px solid var(--line);border-radius:8px;text-align:center;font-weight:700;color:var(--green-dark);}
+.cat-num-ro{min-width:34px;text-align:center;font-weight:800;color:var(--green-dark);background:var(--green-light);border-radius:8px;padding:5px 6px;flex:none;}
+.cat-linhas{width:70px;padding:6px 8px;border:1.5px solid var(--line);border-radius:8px;text-align:center;}
+
+
+/* ---------- Barras / clima ---------- */
+.bar-track{height:8px;border-radius:999px;background:var(--line);overflow:hidden;}
+.bar-fill{height:100%;background:var(--green);border-radius:0 4px 4px 0;}
+.clima-dias{display:grid;grid-template-columns:repeat(7,minmax(64px,1fr));gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px;}
+.clima-dia{text-align:center;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 2px;}
+.rank-row{display:grid;grid-template-columns:minmax(90px,38%) 1fr auto;gap:8px;align-items:center;padding:5px 0;}
+.rank-bar{height:14px;border-radius:0 4px 4px 0;background:var(--green);}
+.rank-bar.abaixo{background:#8FCFAE;}
+.rank-track{position:relative;}
+.rank-media{position:absolute;top:-3px;bottom:-3px;width:0;border-left:2px dashed var(--ink-soft);}
+
+
+.doenca-card{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#F8FAFD;}
+
+
+/* ---------- Ferramentas ---------- */
+details.tool{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:10px;}
+details.tool>summary{list-style:none;cursor:pointer;padding:14px;font-weight:700;font-size:15px;display:flex;justify-content:space-between;align-items:center;}
+details.tool>summary::-webkit-details-marker{display:none;}
+details.tool>summary::after{content:"▼";font-size:11px;color:var(--ink-soft);}
+details.tool[open]>summary::after{content:"▲";}
+.tool-body{padding:0 14px 14px;}
+.coef{width:64px;padding:5px 6px;border:1.5px solid var(--line);border-radius:6px;}
+.stack-bar{display:flex;gap:2px;height:12px;border-radius:999px;overflow:hidden;margin-top:6px;background:var(--line);}
+.stack-bar>div{height:100%;}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;vertical-align:middle;margin-right:2px;}
+
+
+.oc-row{padding:8px 0;border-bottom:1px solid var(--line);}
+.guia-sec{margin-top:10px;font-size:13px;line-height:1.45;}
+.guia-sec b{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--green-dark);margin-bottom:2px;}
+.ref-box{position:relative;border-radius:12px;overflow:hidden;background:#0B1F38;}
+.ref-box img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;}
+.ref-nav{position:absolute;top:40%;width:34px;height:34px;border-radius:50%;border:none;background:rgba(0,0,0,.45);color:#fff;font-size:22px;line-height:1;}
+.ref-prev{left:6px;} .ref-next{right:6px;}
+.ref-cred{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(0,0,0,.65));color:#fff;font-size:10.5px;padding:14px 8px 5px;}
+.ref-vazio{border:1.5px dashed var(--line);border-radius:12px;padding:18px 10px;text-align:center;font-size:12.5px;color:var(--ink-soft);background:var(--bg);aspect-ratio:4/3;display:flex;flex-direction:column;justify-content:center;gap:6px;}
+.comp-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;}
+.comp-tit{font-size:11.5px;font-weight:700;color:var(--ink-soft);text-transform:uppercase;margin-bottom:4px;}
+.foto-vazia{display:flex;flex-direction:column;justify-content:center;align-items:center;aspect-ratio:4/3;border:2px dashed var(--green);border-radius:12px;background:var(--green-light);color:var(--green-dark);font-weight:700;font-size:13px;text-align:center;cursor:pointer;}
+
+
+.tile-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+@media (min-width:640px){.tile-grid{grid-template-columns:repeat(3,1fr);}}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 12px;min-height:112px;color:var(--ink);}
+.tile:active{transform:scale(.98);}
+.tile b{font-size:14.5px;}
+.tile span:last-child{font-size:12px;color:var(--ink-soft);line-height:1.3;}
+.tile-ic{font-size:26px;line-height:1;margin-bottom:4px;}
+.tile-guia{background:linear-gradient(160deg,#fff,var(--green-light));}
+.destaque{display:flex;flex-direction:column;align-items:center;text-align:center;background:var(--green-dark);color:#fff;border-radius:12px;padding:12px;margin:10px 0;}
+.destaque b{font-size:26px;color:var(--yellow);line-height:1.2;}
+.destaque span{font-size:12.5px;opacity:.9;}
+.passos{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.7;}
+.veredito{font-size:13px;padding:6px 0;line-height:1.4;}
+.linhas-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
+@media (max-width:420px){.linhas-grid{grid-template-columns:repeat(3,1fr);}}
+.linhas-grid input{padding:8px 6px;text-align:center;}
+
+
+.notif-btn{position:relative;font-size:16px;}
+.notif-badge{position:absolute;top:-5px;right:-5px;background:var(--danger);color:#fff;border-radius:999px;min-width:19px;height:19px;line-height:19px;padding:0 5px;font-size:11px;font-weight:800;text-align:center;box-shadow:0 0 0 2px #123321;}
+.sel-perm{flex:1;min-width:170px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font:inherit;font-size:14px;color:var(--ink);}
+.aviso-pend:empty{display:none;}
+.aviso-pend{background:#FFF7D6;border:1px solid #F1D774;border-radius:12px;padding:9px 11px;margin-bottom:10px;font-size:13px;line-height:1.35;}
+.aviso-pend .btn{margin-top:6px;}
+.mud-velho{color:var(--ink-soft);text-decoration:line-through;}
+.cfg-btn{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#fff;border-radius:999px;width:36px;height:36px;font-size:17px;display:flex;align-items:center;justify-content:center;flex:none;}
+
+
+.modal-backdrop.full{align-items:stretch;}
+.modal.full{max-width:900px;border-radius:0;max-height:100vh;height:100vh;display:flex;flex-direction:column;}
+#mapaPonto{width:100%;flex:1;min-height:55vh;border-radius:12px;}
+
+
+details.cat-det{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg);}
+details.cat-det>summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--ink-soft);}
+
+
+.npk{display:inline-flex;gap:1px;font-weight:900;font-size:19px;letter-spacing:.5px;color:var(--green-dark);background:var(--yellow);border-radius:8px;padding:3px 6px;font-style:normal;}
+.npk i{font-style:normal;color:#C0392B;}
+
+.grafico{width:100%;height:auto;display:block;margin:6px 0 10px;}
+.chip-scroll{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch;}
+.chip-scroll .chip-opt{flex:none;}
+.online-dot.pend{background:#FCE23B;box-shadow:0 0 0 2px rgba(252,226,59,.3);}
+.sync-bar{background:#FFF6C4;color:#5C4A00;font-size:12.5px;font-weight:600;padding:7px 14px;border-bottom:1px solid #F0DE7A;}
+.inst-banner{justify-content:space-between;gap:10px;background:var(--green-dark);color:#fff;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:13px;}
+.passos-inst{margin:4px 0 6px;padding-left:20px;font-size:13.5px;line-height:1.55;}
+.tabela-desc-box{margin-top:8px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;}
+.cv-chip{padding:5px 10px;font-size:13px;}
+.tol-list{display:flex;flex-direction:column;gap:8px;}
+.tol-item{border:1px solid var(--line,#e3e8e5);border-left:5px solid #c9d3ce;border-radius:12px;padding:10px 12px;background:#fff;}
+.tol-item.tol-ok{border-left-color:var(--green);background:var(--green-light);}
+.tol-item.tol-atencao{border-left-color:#E0A800;background:#fff9e6;}
+.tol-item.tol-ruim{border-left-color:var(--danger);background:#fdeeee;}
+.tol-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;}
+.tol-item>b{display:block;font-size:20px;margin:2px 0;}
+.tol-item small{display:block;font-size:12px;color:var(--ink-soft);line-height:1.35;margin-top:2px;}
+.fonte-row{display:grid;grid-template-columns:1.6fr 1fr 0.9fr;gap:6px;margin-bottom:6px;}
+.fonte-row input{width:100%;min-width:0;padding:8px 8px;border:1.5px solid var(--line);border-radius:8px;font-size:14px;}
+.fonte-row input[readonly]{background:var(--bg);color:var(--ink);}
+.fonte-head{font-size:11.5px;font-weight:700;color:var(--ink-soft);text-transform:uppercase;margin-bottom:2px;}
+.footer-note{text-align:center;font-size:11px;color:var(--ink-soft);padding:18px 0 6px;}
+
+
+/* ---------- Agrigon ---------- */
+.tipo-grid{margin-bottom:6px;}
+@media (min-width:640px){.tipo-grid{grid-template-columns:repeat(4,1fr);}}
+.tile-tipo{border-top:5px solid var(--tc);cursor:pointer;}
+.tile-n{font-size:30px !important;font-weight:800;color:var(--tc) !important;line-height:1.1 !important;}
+.aviso-row{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer;}
+.aviso-row:last-child{border-bottom:none;}
+.aviso-ic,.dado-ic{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;flex:none;color:#fff;}
+.mes-bars{display:flex;align-items:flex-end;gap:5px;height:170px;}
+.mes-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px;min-width:0;}
+.mes-stk{width:100%;max-width:30px;display:flex;flex-direction:column-reverse;border-radius:5px 5px 0 0;overflow:hidden;min-height:2px;background:var(--line);}
+.mes-stk i{display:block;}
+.mes-col em{font-style:normal;font-size:11px;font-weight:700;}
+.mes-col small{font-size:10.5px;color:var(--ink-soft);}
+.mes-leg{display:flex;flex-wrap:wrap;gap:10px;font-size:11.5px;color:var(--ink-soft);margin-top:8px;}
+.mes-leg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;}
+#mapaAcoes{height:280px;border-radius:10px;}
+.acao-card{cursor:pointer;}
+.acao-thumb{width:64px;height:64px;border-radius:10px;object-fit:cover;flex:none;}
+.dados-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+@media (max-width:480px){.dados-grid{grid-template-columns:1fr;}}
+.dado{display:flex;gap:10px;align-items:center;min-width:0;}
+.dado small{display:block;font-size:11.5px;color:var(--ink-soft);}
+.dado b{font-size:14px;overflow-wrap:anywhere;}
+.foto-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-bottom:6px;}
+.foto-grid.gal{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));}
+.foto-tile{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--line);border:0;padding:0;}
+.foto-tile img{width:100%;height:100%;object-fit:cover;display:block;cursor:pointer;}
+.foto-x{position:absolute;top:4px;right:4px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:18px;line-height:1;}
+.foto-chk{position:absolute;top:5px;left:5px;width:32px;height:32px;border-radius:8px;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;}
+.foto-chk input{width:18px;height:18px;}
+.foto-cap{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(0,0,0,.72));color:#fff;font-size:11px;padding:16px 6px 5px;pointer-events:none;line-height:1.25;}
+.foto-add{aspect-ratio:auto !important;padding:18px;cursor:pointer;font-size:14px;}
+.foto-grande img{width:100%;max-height:65vh;object-fit:contain;border-radius:10px;background:#0B1F38;display:block;margin-top:8px;}
+.lbl-ic{margin-right:6px;}
+.span2{grid-column:1/-1;}
+.grid2 .field{margin-bottom:0;}
+.grid2{margin-bottom:4px;}
+.map-pin-box{margin-top:12px;flex-wrap:wrap;}
+.escolha-tipo{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.escolha-tipo button{min-height:104px;border-radius:14px;border:0;color:#fff;font-weight:700;font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;}
+.escolha-tipo button span{font-size:30px;}
+
+</style>
+</head>
+<body>
+
+<div id="gate" class="gate">
+  <img src="data:image/png;base64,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" alt="Agrigon">
+  <div class="gate-card">
+    <h2>Bem-vindo(a)</h2>
+    <p>Acesso restrito à equipe autorizada.</p>
+    <div class="field">
+      <label>Consultor</label>
+      <select id="gateNome"></select>
+    </div>
+    <div class="field">
+      <label>Senha</label>
+      <input id="gateSenha" type="password" placeholder="Senha" autocomplete="current-password">
+      <div class="field-hint" id="gateDica" style="margin-top:4px;"></div>
+    </div>
+    <div class="field">
+      <label>Safra</label>
+      <select id="gateSafra"></select>
+    </div>
+    <div class="field-hint" style="margin-bottom:10px;">Não está na lista? Peça ao Patrick (administrador) para cadastrar você.</div>
+    <button class="btn btn-primary btn-block" id="gateBtn">Entrar</button>
+    <button class="btn btn-ghost btn-sm btn-block" id="gateEsqueci" hidden style="margin-top:6px;">Esqueci minha senha (administrador)</button>
+  </div>
+</div>
+
+<div id="app" class="app" hidden>
+  <div class="topbar">
+    <img src="data:image/png;base64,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" alt="Agrigon">
+    <div class="spacer"></div>
+    <span class="online-dot" id="onlineDot" title="Conexão"></span>
+    <div class="consultor-chip">
+      <span class="consultor-dot"></span>
+      <span id="consultorLabel"></span>
+    </div>
+    <button id="btnNotif" class="cfg-btn notif-btn" title="Notificações" aria-label="Notificações">🔔<span class="notif-badge" id="notifBadge" hidden></span></button>
+    <button id="btnConfig" class="cfg-btn" title="Configurações" aria-label="Configurações">⚙️</button>
+  </div>
+
+  <div id="syncBar" class="sync-bar" hidden></div>
+  <div class="tabs main-tabs" id="mainTabs">
+    <button class="tab" data-maintab="dashboard">🏠 Início</button>
+    <button class="tab" data-maintab="campos">🌱 Campos</button>
+    <button class="tab" data-maintab="placas">🪧 Placas</button>
+    <button class="tab" data-maintab="dias">👨‍🌾 Dias de campo</button>
+    <button class="tab" data-maintab="treinamentos">🎓 Treinamentos</button>
+    <button class="tab" data-maintab="galeria">🖼️ Galeria</button>
+    <button class="tab" data-maintab="relatorios">📈 Relatórios</button>
+  </div>
+
+  <main>
+    <div id="view-dashboard"></div>
+    <div id="view-campos" hidden></div>
+    <div id="view-placas" hidden></div>
+    <div id="view-dias" hidden></div>
+    <div id="view-treinamentos" hidden></div>
+    <div id="view-galeria" hidden></div>
+    <div id="view-relatorios" hidden></div>
+    <div id="view-acao" hidden></div>
+    <div id="view-form" hidden></div>
+  </main>
+
+  <div class="fab-wrap">
+    <button class="fab" id="fabNovo" title="Nova ação">+</button>
+  </div>
+</div>
+
+<div id="modalRoot"></div>
+<div id="toast" class="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+<script>
+/* ============================================================
+   AGRIGON — app de ações de difusão
+   Feito a partir da base do app "Urtigão no Campo": mesmo login por
+   consultor + senha, safra, banco Firebase em tempo real, modo sem sinal,
+   notificações (🔔) e configurações (⚙️).
+   Tipos de ação: Campos de difusão, Emplacamentos de rodovia, Dias de
+   campo e Treinamentos — cada um com fotos, galeria e relatórios.
+   ============================================================ */
+
+/* ---------------------------------------------------------------
+   1) CONFIGURAÇÃO DO FIREBASE
+   Projeto Firebase próprio do Agrigon (agrigon-4f5be).
+------------------------------------------------------------------*/
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyCNfsltrHjYqlz5N_oU50MYI9OQz1w60eQ",
+  authDomain: "agrigon-4f5be.firebaseapp.com",
+  projectId: "agrigon-4f5be",
+  storageBucket: "agrigon-4f5be.firebasestorage.app",
+  messagingSenderId: "560297684571",
+  appId: "1:560297684571:web:edf8183c658f721de1997e"
+};
+const FIRESTORE_COLLECTION = "acoes_agrigon";   // as ações de difusão
+const CATALOGO_COLLECTION  = "config_agrigon";  // usuários e senhas (resumos)
+const FOTOS_COLLECTION     = "fotos_agrigon";   // fotos em tamanho cheio
+const ALTERACOES_COLLECTION = "alteracoes_agrigon"; // pedidos de alteração (🔔)
+const SAFRA_PADRAO = "2026/27";
+
+/* ---------------------------------------------------------------
+   2) ESTADO GLOBAL
+------------------------------------------------------------------*/
+const STATE = {
+  consultor: null,
+  safraAtual: null,
+  acoes: [],             // espelho local dos documentos do Firestore
+  telaAtual: "dashboard",
+  acaoAbertaId: null,
+  origemLista: "dashboard",
+  listaFiltro: {},
+  galFiltro: { tipo:"", de:"", ate:"", q:"" },
+  galSel: new Set(),
+  relFiltro: { safra:"", tipo:"", de:"", ate:"", mun:"", cons:"", st:"", q:"", fotos:false },
+  form: null, formPronto: false,
+  online: false,
+  db: null,
+  unsubscribe: null,
+  fotoCache: {},
+  mapa: null,
+  avisoAberturaMostrado: false
+};
+const ROTULOS_DADOS = {};
+
+/* ---------------------------------------------------------------
+   3) UTILITÁRIOS
+------------------------------------------------------------------*/
+
+function uid(){ return 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+
+function num(v){
+  if(v===null||v===undefined||v==="") return NaN;
+  if(typeof v==='number') return v;
+  let t = String(v).trim().replace(/\s+/g,'');
+  const iV = t.lastIndexOf(','), iP = t.lastIndexOf('.');
+  if(iV>=0 && iP>=0){
+    // os dois separadores: o último é o decimal (1.234,5 → 1234.5 · 1,234.5 → 1234.5)
+    t = iV > iP ? t.replace(/\./g,'').replace(',','.') : t.replace(/,/g,'');
+  } else if(iV>=0){
+    t = t.replace(',','.');
+  }
+  return parseFloat(t);
+}
+function fmt(n, casas){
+  if(n===null||n===undefined||isNaN(n)) return "—";
+  return n.toLocaleString('pt-BR',{minimumFractionDigits:casas??1, maximumFractionDigits:casas??1});
+}
+function fmtInt(n){
+  if(n===null||n===undefined||isNaN(n)) return "—";
+  return Math.round(n).toLocaleString('pt-BR');
+}
+function fmtDate(iso){
+  if(!iso) return "—";
+  const d = new Date(iso+"T00:00:00");
+  if(isNaN(d.getTime())) return iso;
+  return d.toLocaleDateString('pt-BR');
+}
+function todayISO(){
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function esc(s){
+  if(s===null||s===undefined) return "";
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function toast(msg){
+  if(Date.now() < (toast._travaAte||0)) return; // um aviso fixo ainda está na tela
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toast._h);
+  toast._h = setTimeout(()=>t.classList.remove('show'), 2400);
+}
+
+// Aviso que fica ~3 s na tela sem ser trocado por outro (ex.: "alteração enviada").
+function toastFixo(msg){
+  toast._travaAte = 0;
+  toast(msg);
+  toast._travaAte = Date.now() + 2800;
+  clearTimeout(toast._h);
+  toast._h = setTimeout(()=>document.getElementById('toast').classList.remove('show'), 3400);
+}
+function media(arr){ return arr.length ? arr.reduce((a,b)=>a+b,0)/arr.length : NaN; }
+function addDias(iso, dias){
+  const d = new Date(iso+"T12:00:00"); d.setDate(d.getDate()+dias);
+  return d.toISOString().slice(0,10);
+}
+const MESES_ABREV = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+function semUndefined(o){ return JSON.parse(JSON.stringify(o)); }
+/* ---- localStorage ---- */
+const LS_KEY = "agrigon_consultor";
+function loadConsultorLocal(){
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if(!raw) return null;
+    return JSON.parse(raw);
+  }catch(e){ return null; }
+}
+function saveConsultorLocal(obj){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(obj)); }catch(e){}
+}
+
+/* ---------------------------------------------------------------
+   4) CAMADA DE DADOS — FIRESTORE (banco compartilhado em tempo real)
+------------------------------------------------------------------*/
+function isFirebaseConfigured(){
+  return FIREBASE_CONFIG.apiKey && !FIREBASE_CONFIG.apiKey.startsWith("COLE_AQUI");
+}
+function initFirestore(){
+  iniciarBanco();
+  if(!STATE.db){
+    setOnline(false);
+    subscribeSolicitacoes();
+    renderAll();
+    toast(isFirebaseConfigured() ? "⚠️ Sem conexão com o banco — modo local" : "⚠️ Configure o Firebase para sincronizar a equipe");
+    return;
+  }
+  subscribeAcoes();
+  subscribeSolicitacoes();
+}
+function setOnline(v){
+  STATE.online = v;
+  atualizarSync();
+}
+// Indicador de sincronização: verde = tudo enviado; amarelo = lançamentos
+// guardados no celular esperando enviar; vermelho = sem sinal.
+function atualizarSync(){
+  const dot = document.getElementById('onlineDot'), bar = document.getElementById('syncBar');
+  const semSinal = !navigator.onLine || !STATE.online || STATE.doCache;
+  const pend = !!STATE.pendentes;
+  const estado = !STATE.db ? 'local' : semSinal ? 'offline' : pend ? 'pendente' : 'ok';
+  if(dot){
+    dot.classList.toggle('off', estado==='offline' || estado==='local');
+    dot.classList.toggle('pend', estado==='pendente');
+    dot.title = { ok:"Conectado — tudo sincronizado", pendente:"Enviando lançamentos...", offline:"Sem sinal — lançamentos ficam salvos no celular", local:"Modo local" }[estado];
+  }
+  if(bar){
+    const txt = estado==='offline' ? (pend ? '📴 Sem sinal — seus lançamentos estão salvos no celular e sobem sozinhos quando a internet voltar.' : '📴 Sem sinal — pode continuar lançando: fica salvo no celular.')
+      : estado==='pendente' ? '⏳ Enviando lançamentos feitos sem sinal...' : '';
+    bar.textContent = txt; bar.hidden = !txt;
+  }
+}
+window.addEventListener('online', ()=>{ atualizarSync(); });
+window.addEventListener('offline', ()=>{ atualizarSync(); });
+// Grava no banco SEM esperar a resposta do servidor: sem sinal, o Firestore
+// guarda no celular e envia depois. A tela já atualiza na hora pelo cache local.
+function gravarSemEsperar(promessa){
+  if(promessa && promessa.catch) promessa.catch(err=>{
+    console.error("Erro ao sincronizar:", err);
+    toast(err && err.code==='permission-denied' ? "⚠️ O banco recusou a gravação (regras do Firestore)" : "⚠️ Erro ao sincronizar um lançamento");
+  });
+}
+function exigeInternet(acao){
+  if(STATE.db && !navigator.onLine){ toast(`📴 Para ${acao} é preciso estar com internet`); return false; }
+  return true;
+}
+
+function subscribeAcoes(){
+  if(STATE.unsubscribe) STATE.unsubscribe();
+  STATE.unsubscribe = STATE.db.collection(FIRESTORE_COLLECTION)
+    .onSnapshot({ includeMetadataChanges:true }, snap=>{
+      STATE.pendentes = snap.metadata.hasPendingWrites;
+      STATE.doCache = snap.metadata.fromCache;
+      STATE.online = true;
+      atualizarSync();
+      const mudou = !STATE.acoesCarregadas || snap.docChanges().length > 0;
+      if(mudou){
+        STATE.acoes = snap.docs.map(d=>({ id:d.id, ...d.data() }));
+        STATE.acoesCarregadas = true;
+        renderAll();
+      }
+      if(!snap.metadata.fromCache || !navigator.onLine) mostrarAvisosAoAbrir();
+    }, err=>{
+      console.error("Erro de sincronização:", err);
+      setOnline(false);
+      toast(err && err.code==='permission-denied' ? "⚠️ O banco recusou a leitura (regras do Firestore)" : "Falha ao sincronizar — verifique sua internet");
+    });
+}
+
+/* ---- Fotos: tamanho cheio em fotos_agrigon (limite de 1 MB por documento) ---- */
+function comprimirImagem(file, maxDim, quality){
+  maxDim = maxDim || 900; quality = quality || 0.6;
+  return new Promise((resolve, reject)=>{
+    const reader = new FileReader();
+    reader.onload = ()=>{
+      const img = new Image();
+      img.onload = ()=>{
+        let w = img.width, h = img.height;
+        if(w>=h && w>maxDim){ h = Math.round(h*maxDim/w); w = maxDim; }
+        else if(h>w && h>maxDim){ w = Math.round(w*maxDim/h); h = maxDim; }
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = ()=>reject(new Error("Não foi possível ler a imagem"));
+      img.src = reader.result;
+    };
+    reader.onerror = ()=>reject(new Error("Não foi possível ler o arquivo"));
+    reader.readAsDataURL(file);
+  });
+}
+async function buscarFotoBase64(ref){
+  if(ref.base64) return ref.base64;
+  if(!ref.id) return null;
+  if(STATE.fotoCache[ref.id]) return STATE.fotoCache[ref.id];
+  if(!STATE.db) return null;
+  try{
+    const doc = await STATE.db.collection(FOTOS_COLLECTION).doc(ref.id).get();
+    const base64 = doc.exists ? doc.data().base64 : null;
+    if(base64) STATE.fotoCache[ref.id] = base64;
+    return base64;
+  }catch(e){
+    console.error("Erro ao buscar foto:", e);
+    return null;
+  }
+}
+
+function normNome(n){ return String(n||"").trim().toLowerCase(); }
+/* ---- Acesso: usuários do app ----
+   - Os consultores da lista abaixo são a base (sempre existem).
+   - O administrador (Patrick) cadastra usuários novos em ⚙️ › Usuários e
+     permissões. Eles ficam no doc config_agrigon/usuarios, junto com a
+     permissão de cada um (inclusive dos consultores da base).
+   - Permissões: "visualizar" (só vê e gera relatórios) ou "editar" (lança os
+     próprios campos e pode PROPOR alterações nos campos de outros — a
+     alteração só vale depois que quem criou o campo aceitar).
+   - Ninguém é apagado: "desativar" só bloqueia a entrada; tudo o que a
+     pessoa lançou continua salvo. ---- */
+const CONSULTORES_AUTORIZADOS = ["Patrick"]; // base fixa; os demais são cadastrados em ⚙️ › Usuários
+const USUARIOS_DOC = "usuarios";
+const LS_USUARIOS_LOCAL = "agrigon_usuarios_local";
+const PERMISSOES = {
+  admin:      { label:"Administrador", curto:"Administrador", icon:"👑" },
+  editar:     { label:"Visualizar e alterar", curto:"Altera", icon:"✏️" },
+  visualizar: { label:"Somente visualizar", curto:"Só visualiza", icon:"👁️" }
+};
+
+// outros nomes já usados no app que são a mesma pessoa
+const APELIDOS_CONSULTOR = {};
+function semAcento(t){ return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,''); }
+function canonNome(n){ const k = semAcento(normNome(n)); return semAcento(normNome(APELIDOS_CONSULTOR[k] || n)); }
+function mesmoConsultor(a,b){ return !!a && !!b && canonNome(a)===canonNome(b); }
+function registroUsuario(nome){ return (STATE.usuariosCfg||{})[canonNome(nome)] || null; }
+function ehBase(nome){ return CONSULTORES_AUTORIZADOS.some(x=>mesmoConsultor(x,nome)); }
+// Lista completa: base + cadastrados pelo administrador, com permissão e situação.
+function listaUsuarios(){
+  const out = [];
+  CONSULTORES_AUTORIZADOS.forEach(n=>{
+    const r = registroUsuario(n), adm = mesmoConsultor(n, RESPONSAVEL);
+    let permissao = 'editar';
+    if(adm) permissao = 'admin';
+    else if(r && (r.permissao==='editar' || r.permissao==='visualizar')) permissao = r.permissao;
+    out.push({ nome:n, base:true, permissao, ativo: adm || !r || r.ativo!==false });
+  });
+  Object.entries(STATE.usuariosCfg||{}).forEach(([k, r])=>{
+    if(!r || !r.nome || out.some(u=>canonNome(u.nome)===k)) return;
+    out.push({ nome:r.nome, base:false, permissao: r.permissao==='editar' ? 'editar' : 'visualizar',
+      ativo: r.ativo!==false, criadoEm:r.criadoEm||'', criadoPor:r.criadoPor||'' });
+  });
+  return out;
+}
+function usuariosAtivos(){ return listaUsuarios().filter(u=>u.ativo); }
+function nomeAutorizado(n){ const u = usuariosAtivos().find(x=>mesmoConsultor(x.nome,n)); return u ? u.nome : null; }
+function permissaoDe(n){ const u = listaUsuarios().find(x=>mesmoConsultor(x.nome,n)); return u ? u.permissao : 'visualizar'; }
+function somenteLeitura(){ return !!STATE.consultor && permissaoDe(STATE.consultor)==='visualizar'; }
+function bloqueadoLeitura(acao){
+  if(!somenteLeitura()) return false;
+  toast(`👁️ Seu acesso é somente visualizar${acao ? ` — não é possível ${acao}` : ''}.`);
+  return true;
+}
+function listaSafras(){
+  const y = new Date().getFullYear(), out = [];
+  for(let a=2024; a<=y+4; a++) out.push(`${a}/${String((a+1)%100).padStart(2,'0')}`);
+  return out;
+}
+function ehDono(campo){ return !!campo && mesmoConsultor(campo.consultor, STATE.consultor); }
+// Grava direto: só quem lançou a ação (e que não esteja como "somente visualizar").
+function podeEditar(campo){ return ehDono(campo) && !somenteLeitura(); }
+// Pode PROPOR alteração no campo de outra pessoa (vai para aprovação de quem criou).
+function podePropor(campo){ return !!campo && !!STATE.consultor && !ehDono(campo) && !somenteLeitura(); }
+// O formulário fica liberado para digitar (gravando direto ou como pedido).
+function podeAlterarForm(campo){ return podeEditar(campo) || podePropor(campo); }
+/* ---------------------------------------------------------------
+   SENHAS INDIVIDUAIS DOS CONSULTORES
+   - Primeiro acesso de cada consultor: senha padrão "urtigao" e, em
+     seguida, ele cria a própria senha (no mínimo 4 caracteres).
+   - A senha nunca é guardada: só um "resumo" (SHA-256 com sal) no doc
+     config_agrigon/acessos — ninguém consegue ler a senha de ninguém.
+   - O celular lembra quem entrou; a senha é pedida de novo ao "Sair",
+     para excluir ações e nas ações do responsável (Patrick).
+   - Esqueceu? O Patrick redefine em ⚙️ e o consultor volta a usar a
+     senha padrão para criar uma nova.
+------------------------------------------------------------------*/
+const SENHA_PRIMEIRO_ACESSO = "agrigon";
+const ACESSOS_DOC = "acessos";
+const RESPONSAVEL = "Patrick";
+const LS_ACESSOS_LOCAL = "agrigon_acessos_local";
+function ehResponsavel(){ return mesmoConsultor(STATE.consultor, RESPONSAVEL); }
+function iniciarBanco(){
+  if(STATE.bancoIniciado) return;
+  STATE.bancoIniciado = true;
+  if(!isFirebaseConfigured() || typeof firebase==="undefined"){
+    try{ STATE.acessos = JSON.parse(localStorage.getItem(LS_ACESSOS_LOCAL)||'{}'); }catch(e){ STATE.acessos = {}; }
+    try{ STATE.usuariosCfg = JSON.parse(localStorage.getItem(LS_USUARIOS_LOCAL)||'{}'); }catch(e){ STATE.usuariosCfg = {}; }
+    STATE.acessosDoServidor = true;
+    STATE.usuariosDoServidor = true;
+    STATE.usuariosCarregados = true;
+    return;
+  }
+  try{
+    firebase.initializeApp(FIREBASE_CONFIG);
+    STATE.db = firebase.firestore();
+    // Funcionar SEM SINAL: guarda os dados no celular (IndexedDB) e envia
+    // sozinho quando a internet voltar. Precisa ser chamado antes de usar o banco.
+    try{ STATE.db.settings({ cacheSizeBytes: firebase.firestore.CACHE_SIZE_UNLIMITED, merge:true }); }catch(e){}
+    STATE.db.enablePersistence({ synchronizeTabs:true }).catch(err=>{
+      console.warn("Modo sem sinal indisponível neste navegador:", err && err.code);
+      if(err && err.code==='unimplemented') toast("⚠️ Este navegador não salva sem sinal — use o Chrome (Android) ou o Safari (iPhone)");
+    });
+    STATE.db.collection(CATALOGO_COLLECTION).doc(ACESSOS_DOC).onSnapshot(doc=>{
+      STATE.acessos = (doc.exists && doc.data().usuarios) || {};
+      STATE.acessosDoServidor = !doc.metadata.fromCache;
+      atualizarDicaGate();
+      verificarSenhaCriada();
+    }, err=>{ console.error("Erro ao ler acessos:", err); });
+    // Usuários cadastrados pelo administrador e permissões de cada um
+    STATE.db.collection(CATALOGO_COLLECTION).doc(USUARIOS_DOC).onSnapshot(doc=>{
+      // primeiro uso neste celular sem nada guardado: espera a resposta do servidor
+      if(!doc.exists && doc.metadata.fromCache && navigator.onLine) return;
+      STATE.usuariosCfg = (doc.exists && doc.data().usuarios) || {};
+      STATE.usuariosDoServidor = !doc.metadata.fromCache;
+      aoCarregarUsuarios();
+    }, err=>{ console.error("Erro ao ler usuários:", err); STATE.usuariosCarregados = true; aoCarregarUsuarios(); });
+  }catch(e){
+    console.error("Erro ao iniciar Firebase:", e);
+    STATE.db = null;
+    toast("Erro ao conectar ao banco.");
+  }
+}
+async function hashSenha(senha, sal){
+  const dados = new TextEncoder().encode(`${sal}:${String(senha).trim()}`);
+  const buf = await crypto.subtle.digest('SHA-256', dados);
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+/* Recuperação da senha do administrador sem mexer no Firebase: com o código de
+   recuperação (entregue só ao Patrick) a senha dele é apagada e ele cria outra.
+   Aqui fica só o "resumo" (hash) do código — o código em si não está no app. */
+const HASH_RECUPERACAO_ADMIN = "4339329556f9d1d1a2fafd041b92b53421fe326bbe6525c8be01e4425b2f6221";
+async function codigoRecuperacaoOk(cod){
+  const norm = String(cod||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  return norm.length>=12 && (await hashSenha(norm, 'recuperacao-admin')) === HASH_RECUPERACAO_ADMIN;
+}
+function abrirRecuperarSenhaAdmin(aoConcluir){
+  openModal(`
+    <h3>🔑 Esqueci minha senha</h3>
+    <p class="field-hint" style="margin-bottom:10px;">Digite o <b>código de recuperação do administrador</b>. A senha antiga é apagada e você cria uma nova na hora. Nenhum dado do app é alterado.</p>
+    <div class="field"><label>Código de recuperação</label><input id="recCod" autocomplete="off" autocapitalize="characters" placeholder="Código de recuperação"></div>
+    <div class="field-hint" id="recErro" style="color:var(--danger);display:none;">Código incorreto.</div>
+    <button class="btn btn-primary btn-block" id="recOk">Continuar</button>
+    <button class="btn btn-block" style="margin-top:8px;" id="recCancelar">Cancelar</button>`);
+  const inp = document.getElementById('recCod');
+  setTimeout(()=>inp.focus(), 50);
+  document.getElementById('recCancelar').addEventListener('click', closeModal);
+  const ir = async ()=>{
+    if(!(await codigoRecuperacaoOk(inp.value))){ document.getElementById('recErro').style.display=''; inp.select(); return; }
+    if(STATE.db && !navigator.onLine){ toast("📴 Precisa de internet para trocar a senha"); return; }
+    redefinirSenha(RESPONSAVEL);
+    abrirCriarSenha({ nome: RESPONSAVEL, obrigatorio:true, aoConcluir: ()=>{ toast("Senha nova criada ✓"); if(aoConcluir) aoConcluir(); } });
+  };
+  document.getElementById('recOk').addEventListener('click', ir);
+  inp.addEventListener('keydown', e=>{ if(e.key==='Enter') ir(); });
+}
+function registroSenha(nome){ return (STATE.acessos||{})[canonNome(nome)] || null; }
+async function conferirSenhaDe(nome, senha){
+  const r = registroSenha(nome);
+  if(!r || !senha) return false;
+  return (await hashSenha(senha, r.sal)) === r.hash;
+}
+function salvarAcessosLocal(){ try{ localStorage.setItem(LS_ACESSOS_LOCAL, JSON.stringify(STATE.acessos||{})); }catch(e){} }
+async function definirSenha(nome, senha){
+  const sal = Array.from(crypto.getRandomValues(new Uint8Array(12))).map(b=>b.toString(16).padStart(2,'0')).join('');
+  const reg = { nome, sal, hash: await hashSenha(senha, sal), atualizadoEm: new Date().toISOString() };
+  STATE.acessos = { ...(STATE.acessos||{}), [canonNome(nome)]: reg };
+  if(STATE.db) gravarSemEsperar(STATE.db.collection(CATALOGO_COLLECTION).doc(ACESSOS_DOC).set({ usuarios: { [canonNome(nome)]: reg } }, { merge:true }));
+  else salvarAcessosLocal();
+}
+function redefinirSenha(nome){
+  const k = canonNome(nome);
+  const novo = { ...(STATE.acessos||{}) }; delete novo[k]; STATE.acessos = novo;
+  if(STATE.db) gravarSemEsperar(STATE.db.collection(CATALOGO_COLLECTION).doc(ACESSOS_DOC).update({ [`usuarios.${k}`]: firebase.firestore.FieldValue.delete() }));
+  else salvarAcessosLocal();
+}
+function senhaValidaNova(s){
+  s = String(s||'').trim();
+  if(s.length < 4) return "A senha precisa ter pelo menos 4 caracteres";
+  if(semAcento(normNome(s)) === SENHA_PRIMEIRO_ACESSO) return "Escolha uma senha diferente da senha padrão";
+  return null;
+}
+// Modal de criar/trocar senha. opts: { nome, obrigatorio, pedirAtual, aoConcluir }
+function abrirCriarSenha(opts){
+  opts = opts || {};
+  const nome = opts.nome || STATE.consultor;
+  openModal(`
+    <h3>🔑 ${opts.pedirAtual ? 'Trocar minha senha' : 'Crie a sua senha'}</h3>
+    <p class="field-hint" style="margin-bottom:10px;">${opts.pedirAtual ? '' : `<b>${esc(nome)}</b>, a partir de agora você entra com uma senha só sua — assim ninguém consegue entrar no seu nome e alterar os seus lançamentos. `}Mínimo de 4 caracteres (pode ser número).</p>
+    ${opts.pedirAtual ? `<div class="field"><label>Senha atual</label><input type="password" id="csAtual" autocomplete="current-password"></div>` : ''}
+    <div class="field"><label>Nova senha</label><input type="password" id="csNova" autocomplete="new-password"></div>
+    <div class="field"><label>Repita a nova senha</label><input type="password" id="csNova2" autocomplete="new-password"></div>
+    <div class="field-hint" id="csErro" style="color:var(--danger);display:none;"></div>
+    <button class="btn btn-primary btn-block" id="csOk">Salvar senha</button>
+    ${opts.obrigatorio ? `<button class="btn btn-block" style="margin-top:8px;" id="csNaoSou">Não sou ${esc(nome)} — sair</button>` : `<button class="btn btn-block" style="margin-top:8px;" id="csCancelar">Cancelar</button>`}
+  `);
+  if(opts.obrigatorio){ const bd = document.getElementById('modalBackdrop'); bd.replaceWith(bd.cloneNode(true)); } // não fecha tocando fora
+  const erro = t=>{ const e = document.getElementById('csErro'); e.textContent = t; e.style.display = ''; };
+  const cancelar = document.getElementById('csCancelar'); if(cancelar) cancelar.addEventListener('click', closeModal);
+  const naoSou = document.getElementById('csNaoSou'); if(naoSou) naoSou.addEventListener('click', ()=>{ closeModal(); trocarConsultor(); });
+  setTimeout(()=>document.getElementById(opts.pedirAtual?'csAtual':'csNova')?.focus(), 50);
+  document.getElementById('csOk').addEventListener('click', async ()=>{
+    if(opts.pedirAtual && !(await conferirSenhaDe(nome, document.getElementById('csAtual').value))){ erro("Senha atual incorreta"); return; }
+    const n1 = document.getElementById('csNova').value, n2 = document.getElementById('csNova2').value;
+    const inval = senhaValidaNova(n1); if(inval){ erro(inval); return; }
+    if(n1.trim() !== n2.trim()){ erro("As duas senhas não conferem"); return; }
+    await definirSenha(nome, n1);
+    closeModal();
+    toast("Senha salva ✓ — guarde bem");
+    if(opts.aoConcluir) opts.aoConcluir();
+  });
+}
+// Quem já estava logado antes desta versão: pede para criar a senha pessoal.
+function verificarSenhaCriada(){
+  if(!STATE.consultor || document.getElementById('app').hidden) return;
+  if(!STATE.acessosDoServidor || registroSenha(STATE.consultor)) return;
+  if(document.getElementById('csNova')) return;
+  abrirCriarSenha({ nome:STATE.consultor, obrigatorio:true });
+}
+function atualizarDicaGate(){
+  const sel = document.getElementById('gateNome'), dica = document.getElementById('gateDica');
+  if(!sel || !dica) return;
+  const nome = nomeAutorizado(sel.value);
+  if(!nome){ dica.textContent = ''; return; }
+  if(STATE.acessos==null){ dica.textContent = 'Carregando...'; return; }
+  dica.innerHTML = registroSenha(nome) ? 'Digite a <b>sua senha</b>. Esqueceu? Peça ao Patrick para redefinir.'
+    : '<b>Primeiro acesso:</b> digite a senha padrão — em seguida você cria a sua.';
+}
+
+function pedirSenha(titulo, mensagem, textoBotao){
+  return new Promise(resolve=>{
+    openModal(`
+      <h3>🔒 ${esc(titulo)}</h3>
+      <p class="field-hint" style="margin-bottom:10px;">${mensagem}</p>
+      <div class="field"><label>Sua senha</label><input type="password" id="senhaExcl" autocomplete="off" placeholder="Digite a sua senha"></div>
+      <div class="field-hint" id="senhaErro" style="color:var(--danger);display:none;">Senha incorreta.</div>
+      <button class="btn btn-danger btn-block" id="senhaOk">${esc(textoBotao||'Excluir')}</button>
+      <button class="btn btn-block" style="margin-top:8px;" id="senhaCancelar">Cancelar</button>
+      ${ehResponsavel() ? `<button class="btn btn-ghost btn-sm btn-block" style="margin-top:6px;" id="senhaEsqueci">Esqueci minha senha</button>` : ''}
+    `);
+    const inp = document.getElementById('senhaExcl');
+    const esq = document.getElementById('senhaEsqueci');
+    if(esq) esq.addEventListener('click', ()=>{ closeModal(); resolve(false); abrirRecuperarSenhaAdmin(()=>toast("Agora toque em excluir de novo e use a senha nova")); });
+    setTimeout(()=>inp.focus(), 50);
+    const tentar = async ()=>{
+      if(await conferirSenhaDe(STATE.consultor, inp.value)){ closeModal(); resolve(true); }
+      else { document.getElementById('senhaErro').style.display=''; inp.select(); }
+    };
+    document.getElementById('senhaOk').addEventListener('click', tentar);
+    inp.addEventListener('keydown', e=>{ if(e.key==='Enter') tentar(); });
+    document.getElementById('senhaCancelar').addEventListener('click', ()=>{ closeModal(); resolve(false); });
+  });
+}
+async function excluirDocsEmLotes(refs){
+  for(let i=0;i<refs.length;i+=400){
+    const lote = STATE.db.batch();
+    refs.slice(i,i+400).forEach(r=>lote.delete(r));
+    await lote.commit();
+  }
+}
+
+/* Zerar: apaga TODAS as ações lançadas e as fotos — para começar do zero. */
+function abrirModalZerarAcoes(){
+  openModal(`
+    <h3>🗑️ Excluir todas as ações lançadas</h3>
+    <p class="field-hint" style="margin-bottom:8px;">Apaga <b>${STATE.acoes.length} ação(ões)</b> de todas as safras, com todas as fotos, para <b>todos os consultores</b>. Não tem como desfazer — faça um backup antes.</p>
+    <div class="field"><label>Senha do responsável (${RESPONSAVEL})</label><input type="password" id="zerarSenha" autocomplete="off" placeholder="Digite a sua senha"></div>
+    <div class="field-hint" id="zerarErro" style="color:var(--danger);display:none;">Senha incorreta.</div>
+    <button class="btn btn-danger btn-block" id="zerarOk">Excluir tudo</button>
+    <button class="btn btn-block" style="margin-top:8px;" id="zerarCancelar">Cancelar</button>`);
+  document.getElementById('zerarCancelar').addEventListener('click', closeModal);
+  document.getElementById('zerarOk').addEventListener('click', async ()=>{
+    if(!ehResponsavel() || !(await conferirSenhaDe(STATE.consultor, document.getElementById('zerarSenha').value))){ document.getElementById('zerarErro').style.display=''; return; }
+    const btn = document.getElementById('zerarOk'); btn.disabled = true; btn.textContent = "Excluindo...";
+    try{
+      if(STATE.db && !navigator.onLine) throw new Error('offline');
+      const n = STATE.acoes.length;
+      if(STATE.db){
+        await excluirDocsEmLotes((await STATE.db.collection(FIRESTORE_COLLECTION).get()).docs.map(d=>d.ref));
+        await excluirDocsEmLotes((await STATE.db.collection(FOTOS_COLLECTION).get()).docs.map(d=>d.ref));
+      } else STATE.acoes = [];
+      closeModal(); STATE.telaAtual = "dashboard"; renderAll();
+      toast(`${n} ação(ões) excluída(s) ✓`);
+    }catch(err){
+      console.error(err);
+      toast(err.message==='offline' ? "📴 Para excluir tudo é preciso estar com internet" : "Erro ao excluir — verifique a conexão e as regras do Firestore");
+      btn.disabled = false; btn.textContent = "Excluir tudo";
+    }
+  });
+}
+
+
+/* ---------------------------------------------------------------
+   ALTERAÇÕES COM APROVAÇÃO (🔔)
+   Quem tem "Visualizar e alterar" pode mudar uma ação lançada por outra
+   pessoa, mas a mudança vira um pedido e só vale depois que quem lançou
+   aceitar. Se quem lançou não tiver mais acesso, o administrador decide.
+------------------------------------------------------------------*/
+function ehObjetoSimples(v){ return v!==null && typeof v==='object' && !Array.isArray(v); }
+function normValor(v){ return (v===undefined || v==='') ? null : v; }
+function iguaisValor(a, b){ return JSON.stringify(normValor(a)) === JSON.stringify(normValor(b)); }
+// Lista o que mudou entre "antes" e "depois", folha por folha: [{ caminho, antes, depois }].
+// parcial = true: só as chaves presentes em "depois" contam (patch parcial).
+function diferencas(antes, depois, prefixo, parcial){
+  const out = [];
+  const junta = k => prefixo ? `${prefixo}.${k}` : k;
+  if(ehObjetoSimples(depois) && (ehObjetoSimples(antes) || antes==null)){
+    const a = antes || {};
+    const chaves = parcial ? Object.keys(depois) : Array.from(new Set(Object.keys(a).concat(Object.keys(depois))));
+    chaves.forEach(k=>{
+      if(k==='updatedAt' || (!prefixo && k==='id')) return;
+      out.push(...diferencas(a[k], depois[k], junta(k), false));
+    });
+    return out;
+  }
+  if(ehObjetoSimples(antes) && depois==null){
+    Object.keys(antes).forEach(k=>out.push(...diferencas(antes[k], null, junta(k), false)));
+    return out;
+  }
+  if(!iguaisValor(antes, depois)) out.push({ caminho:prefixo, antes:normValor(antes), depois:normValor(depois) });
+  return out;
+}
+function lerCaminho(obj, caminho){
+  return String(caminho).split('.').reduce((o,k)=> (o!=null && typeof o==='object') ? o[k] : undefined, obj);
+}
+// Devolve uma CÓPIA de obj com o valor gravado no caminho (cria os níveis que faltarem).
+function comCaminho(obj, caminho, valor){
+  const partes = String(caminho).split('.');
+  const raiz = ehObjetoSimples(obj) ? { ...obj } : {};
+  let cur = raiz;
+  for(let i=0;i<partes.length-1;i++){
+    const p = partes[i];
+    cur[p] = ehObjetoSimples(cur[p]) ? { ...cur[p] } : {};
+    cur = cur[p];
+  }
+  cur[partes[partes.length-1]] = valor;
+  return raiz;
+}
+function rotuloCaminho(c){ return String(c||'').split('.').map(p=>ROTULOS_DADOS[p]||p).join(' › '); }
+function fmtValorMudanca(v, caminho){
+  v = normValor(v);
+  if(v==null) return '—';
+  if(Array.isArray(v)) return String(caminho).endsWith('fotos') ? `${v.length} foto(s)` : (v.length ? `${v.length} item(ns)` : 'nenhum');
+  if(typeof v==='boolean') return v ? 'Sim' : 'Não';
+  if(typeof v==='number') return v.toLocaleString('pt-BR', { maximumFractionDigits:6 });
+  if(typeof v==='string' && /^\d{4}-\d{2}-\d{2}$/.test(v)) return fmtDate(v);
+  if(typeof v==='object') return JSON.stringify(v).slice(0,80);
+  const t = String(v);
+  return t.length > 90 ? t.slice(0,90)+'…' : t;
+}
+function fmtDataHora(iso){
+  if(!iso) return '';
+  const d = new Date(iso);
+  return isNaN(d.getTime()) ? '' : d.toLocaleString('pt-BR', { day:'2-digit', month:'2-digit', year:'2-digit', hour:'2-digit', minute:'2-digit' });
+}
+
+async function solicitarAlteracao(acao, patch){
+  const atual = STATE.acoes.find(c=>c.id===acao.id) || acao;
+  patch = Object.assign({}, patch||{});
+  delete patch.updatedAt;
+  const mudancas = diferencas(atual, patch, '', true).map(d=>({ alvo:'campo', materialId:null, material:'', ...d }));
+  if(!mudancas.length){ toast("Nada mudou em relação ao que já está salvo."); return false; }
+  const reg = semUndefined({
+    campoId: atual.id, fazenda: tituloAcao(atual), produtor: tipoDe(atual).um, safra: atual.safra||'',
+    tipoCampo: atual.tipo, dono: atual.consultor||'', donoKey: canonNome(atual.consultor),
+    solicitante: STATE.consultor, solicitanteKey: canonNome(STATE.consultor),
+    materiais: [], mudancas, status:'pendente', criadoEm: new Date().toISOString(), vistoSolicitante:false
+  });
+  if(JSON.stringify(reg).length > 900000){ toast("⚠️ Pedido grande demais (muitas fotos de uma vez) — envie menos fotos por vez."); return false; }
+  if(!STATE.db){ reg.id = uid(); (STATE.solicLocal = STATE.solicLocal||[]).push(reg); recalcSolicLocal(); }
+  else gravarSemEsperar(STATE.db.collection(ALTERACOES_COLLECTION).doc().set(reg));
+  toastFixo(`📨 Alteração enviada — ${atual.consultor} precisa aceitar para valer.`);
+  return true;
+}
+
+function paraAprovar(){
+  return (STATE.solicPendentes||[]).filter(s=>s.status==='pendente' && decideSolicitacao(s))
+    .sort((a,b)=>(a.criadoEm||'').localeCompare(b.criadoEm||''));
+}
+// Quem decide: quem criou o campo; se essa pessoa não tem mais acesso, o administrador.
+function decideSolicitacao(s){
+  return mesmoConsultor(s.dono, STATE.consultor) || (ehResponsavel() && !nomeAutorizado(s.dono));
+}
+function decisoesNaoVistas(){
+  return (STATE.minhasSolic||[]).filter(s=>(s.status==='aceita' || s.status==='recusada') && !s.vistoSolicitante);
+}
+function pendentesDoCampo(campoId, materialId){
+  return (STATE.solicPendentes||[]).filter(s=>s.status==='pendente' && s.campoId===campoId &&
+    (!materialId || (s.mudancas||[]).some(m=>m.materialId===materialId)));
+}
+
+function recalcSolicLocal(){
+  const l = STATE.solicLocal||[];
+  STATE.solicPendentes = l.filter(s=>s.status==='pendente');
+  STATE.minhasSolic = l.filter(s=>s.solicitanteKey===canonNome(STATE.consultor));
+  STATE.solicCarregadas = true;
+  aoMudarSolicitacoes();
+}
+function subscribeSolicitacoes(){
+  if(!STATE.consultor) return;
+  if(!STATE.db){ recalcSolicLocal(); return; }
+  if(STATE.unsubSolicA) STATE.unsubSolicA();
+  if(STATE.unsubSolicB) STATE.unsubSolicB();
+  STATE.unsubSolicA = STATE.db.collection(ALTERACOES_COLLECTION).where('status','==','pendente').onSnapshot(snap=>{
+    STATE.solicPendentes = snap.docs.map(d=>({ id:d.id, ...d.data() }));
+    STATE.solicCarregadas = true;
+    aoMudarSolicitacoes();
+  }, err=>{ console.error("Erro ao ler pedidos de alteração:", err); });
+  STATE.unsubSolicB = STATE.db.collection(ALTERACOES_COLLECTION).where('solicitanteKey','==', canonNome(STATE.consultor)).onSnapshot(snap=>{
+    STATE.minhasSolic = snap.docs.map(d=>({ id:d.id, ...d.data() }));
+    aoMudarSolicitacoes();
+  }, err=>{ console.error("Erro ao ler meus pedidos:", err); });
+}
+
+function avisar(titulo, corpo){
+  toastFixo(titulo);
+  try{
+    if(document.hidden && 'Notification' in window && Notification.permission==='granted' && navigator.serviceWorker){
+      navigator.serviceWorker.ready.then(r=>r.showNotification('Agrigon', { body: titulo + (corpo ? `\n${corpo}` : ''), icon:'icon-192.png', badge:'icon-192.png', tag:'agrigon-alteracoes' })).catch(()=>{});
+    }
+  }catch(e){}
+}
+function aoMudarSolicitacoes(){
+  const meus = paraAprovar(), dec = decisoesNaoVistas();
+  const ids = meus.map(s=>s.id).concat(dec.map(s=>s.id));
+  const vistos = STATE.notifIdsVistos;
+  if(vistos){
+    const novos = meus.filter(s=>!vistos.has(s.id)), novasDec = dec.filter(s=>!vistos.has(s.id));
+    if(novos.length){
+      const s0 = novos[0];
+      avisar(`🔔 ${s0.solicitante} pediu para alterar ${s0.fazenda||'uma ação'}${novos.length>1?` (+${novos.length-1})`:''}`, 'Toque no sino 🔔 para aceitar ou recusar.');
+    } else if(novasDec.length){
+      const s0 = novasDec[0];
+      avisar(`${s0.status==='aceita'?'✅':'❌'} ${s0.decididoPor||s0.dono} ${s0.status==='aceita'?'aceitou':'recusou'} sua alteração em ${s0.fazenda||'uma ação'}`);
+    }
+  } else if(STATE.solicCarregadas && (meus.length || dec.length)){
+    toastFixo(meus.length ? `🔔 Você tem ${meus.length} alteração(ões) para aprovar — toque no sino` : `🔔 ${dec.length} pedido(s) seu(s) já foram respondidos`);
+  }
+  if(STATE.solicCarregadas) STATE.notifIdsVistos = new Set([...(vistos||[]), ...ids]);
+  atualizarSino();
+  atualizarAvisosPendentes();
+  if(document.getElementById('notifWrap')) desenharNotificacoes();
+}
+function atualizarSino(){
+  const b = document.getElementById('notifBadge');
+  if(!b) return;
+  const n = paraAprovar().length + decisoesNaoVistas().length;
+  b.textContent = n > 99 ? '99+' : String(n);
+  b.hidden = n===0;
+}
+
+// Faixa amarela dentro da ação com pedidos pendentes.
+function htmlAvisoPendentes(campoId){
+  const a = STATE.acoes.find(c=>c.id===campoId);
+  if(!a) return '';
+  const pend = pendentesDoCampo(campoId);
+  if(!pend.length) return '';
+  const meus = pend.filter(s=>mesmoConsultor(s.solicitante, STATE.consultor));
+  const decido = pend.filter(decideSolicitacao);
+  if(decido.length) return `🔔 <b>${decido.length} alteração(ões) nesta ação</b> esperando a sua aprovação (${esc(Array.from(new Set(decido.map(s=>s.solicitante))).join(', '))}).<br><button type="button" class="btn btn-sm btn-primary" data-abrirnotif="1">Ver e decidir</button>`;
+  if(meus.length) return `⏳ Você enviou <b>${meus.length} alteração(ões)</b> nesta ação. Os dados abaixo ainda são os atuais — a sua alteração entra quando <b>${esc(a.consultor)}</b> aceitar.`;
+  return `⏳ Há ${pend.length} alteração(ões) nesta ação aguardando <b>${esc(a.consultor)}</b> aceitar.`;
+}
+function atualizarAvisosPendentes(){
+  document.querySelectorAll('.aviso-pend').forEach(el=>{
+    el.innerHTML = htmlAvisoPendentes(el.dataset.campo);
+    el.querySelectorAll('[data-abrirnotif]').forEach(b=>b.addEventListener('click', abrirNotificacoes));
+  });
+}
+function htmlPermissaoCampo(campo){
+  if(podeEditar(campo)) return '';
+  if(somenteLeitura()) return `<div class="field-hint" style="margin-bottom:10px;">👁️ Seu acesso é <b>somente visualizar</b>. Ação lançada por <b>${esc(campo.consultor)}</b>.</div>`;
+  return `<div class="field-hint" style="margin-bottom:10px;">✏️ Ação lançada por <b>${esc(campo.consultor)}</b>. Você pode alterar os dados, mas <b>cada alteração só vale depois que ${esc(campo.consultor)} aceitar</b> (chega para ele(a) no 🔔).</div>`;
+}
+function badgePermissaoCampo(campo){
+  if(podeEditar(campo)) return '';
+  return podePropor(campo) ? `<span class="badge badge-estande">Altera c/ aprovação</span>` : `<span class="badge badge-implantacao">Somente leitura</span>`;
+}
+function valorAtualMudanca(acao, m){ return lerCaminho(acao, m.caminho); }
+
+function tabelaMudancas(s, conferirAtual){
+  const campo = STATE.acoes.find(c=>c.id===s.campoId);
+  return `<div class="vstack" style="gap:6px;">${(s.mudancas||[]).map(m=>{
+      const agora = (conferirAtual && campo) ? valorAtualMudanca(campo, m) : undefined;
+      const mudou = conferirAtual && campo && !iguaisValor(agora, m.antes);
+      return `<div style="border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:12.5px;line-height:1.35;">
+        <div style="color:var(--ink-soft);">${m.material ? `<b style="color:var(--ink);">${esc(m.material)}</b> · ` : ''}${esc(rotuloCaminho(m.caminho))}</div>
+        <div style="margin-top:2px;"><span class="mud-velho">${esc(fmtValorMudanca(m.antes, m.caminho))}</span> → <b>${esc(fmtValorMudanca(m.depois, m.caminho))}</b></div>
+        ${mudou ? `<div style="color:var(--danger);font-size:11.5px;margin-top:2px;">⚠️ Mudou depois do pedido — agora está: ${esc(fmtValorMudanca(agora, m.caminho))}</div>` : ''}
+      </div>`;
+    }).join('')}</div>`;
+}
+function cardSolicitacao(s){
+  const semDono = !mesmoConsultor(s.dono, STATE.consultor);
+  return `
+    <div class="card" style="margin-bottom:10px;padding:12px;">
+      <div><b>${esc(s.solicitante)}</b> quer alterar <b>${esc(s.fazenda||'ação sem nome')}</b>${s.produtor?` · ${esc(s.produtor)}`:''}</div>
+      <div class="field-hint" style="margin:2px 0 8px;">${fmtDataHora(s.criadoEm)} · ${(s.mudancas||[]).length} dado(s)${(s.materiais||[]).length?` · ${esc(s.materiais.join(', '))}`:''}${semDono?` · ação de ${esc(s.dono)} (sem acesso — decisão do administrador)`:''}</div>
+      ${tabelaMudancas(s, true)}
+      <div class="hstack" style="gap:8px;margin-top:10px;">
+        <button type="button" class="btn btn-sm btn-primary grow" data-aceitar="${esc(s.id)}">✅ Aceitar</button>
+        <button type="button" class="btn btn-sm btn-danger grow" data-recusar="${esc(s.id)}">❌ Recusar</button>
+      </div>
+      <button type="button" class="btn btn-sm btn-ghost btn-block" data-vercampo="${esc(s.campoId)}" style="margin-top:4px;">Abrir a ação</button>
+    </div>`;
+}
+const STATUS_PEDIDO = {
+  pendente:{ t:'⏳ Aguardando', cls:'badge-implantacao' }, aceita:{ t:'✅ Aceita', cls:'badge-colheita' },
+  recusada:{ t:'❌ Recusada', cls:'badge-danger' }, cancelada:{ t:'Cancelada', cls:'badge-estande' }
+};
+function cardMeuPedido(s){
+  const st = STATUS_PEDIDO[s.status] || STATUS_PEDIDO.pendente;
+  const novo = (STATE.notifDestaque||new Set()).has(s.id);
+  return `
+    <div class="card" style="margin-bottom:8px;padding:10px 12px;${novo?'border:2px solid var(--yellow);':''}">
+      <div class="hstack" style="justify-content:space-between;gap:8px;align-items:flex-start;">
+        <div><b>${esc(s.fazenda||'ação')}</b>${(s.materiais||[]).length?` · ${esc(s.materiais.join(', '))}`:''}
+          <div class="field-hint" style="margin:2px 0 0;">${fmtDataHora(s.criadoEm)} · ${s.status==='pendente' ? `esperando ${esc(s.dono)}` : s.decididoPor ? `por ${esc(s.decididoPor)} em ${fmtDataHora(s.decididoEm)}` : ''}</div>
+          ${s.motivo ? `<div class="field-hint" style="margin:2px 0 0;color:var(--ink);">Motivo: ${esc(s.motivo)}</div>` : ''}
+          ${s.obs ? `<div class="field-hint" style="margin:2px 0 0;">${esc(s.obs)}</div>` : ''}
+        </div>
+        <span class="badge ${st.cls}" style="flex:none;">${st.t}</span>
+      </div>
+      <details style="margin-top:6px;"><summary class="field-hint" style="cursor:pointer;">Ver o que foi pedido (${(s.mudancas||[]).length})</summary>${tabelaMudancas(s, false)}</details>
+      ${s.status==='pendente' ? `<button type="button" class="btn btn-sm btn-block" data-cancelar="${esc(s.id)}" style="margin-top:6px;">Cancelar pedido</button>` : ''}
+    </div>`;
+}
+function abrirNotificacoes(){
+  const naoVistas = decisoesNaoVistas();
+  STATE.notifDestaque = new Set(naoVistas.map(s=>s.id));
+  openModal(`<div id="notifWrap"></div>`);
+  desenharNotificacoes();
+  // respostas vistas: some o número do sino
+  naoVistas.forEach(s=>{
+    if(STATE.db) gravarSemEsperar(STATE.db.collection(ALTERACOES_COLLECTION).doc(s.id).update({ vistoSolicitante:true }));
+    else s.vistoSolicitante = true;
+  });
+  if(!STATE.db && naoVistas.length) recalcSolicLocal();
+}
+function desenharNotificacoes(){
+  const wrap = document.getElementById('notifWrap');
+  if(!wrap) return;
+  const aprovar = paraAprovar();
+  const meus = (STATE.minhasSolic||[]).slice().sort((a,b)=>(b.criadoEm||'').localeCompare(a.criadoEm||'')).slice(0,30);
+  const pedirPermissao = ('Notification' in window) && Notification.permission==='default';
+  wrap.innerHTML = `
+    <h3>🔔 Notificações</h3>
+    ${pedirPermissao ? `<button type="button" class="btn btn-sm btn-block" id="notifAtivar" style="margin-bottom:10px;">📲 Avisar também na tela do celular</button>` : ''}
+    ${(()=>{ const av = avisosAcoes(); return `<div class="section-title" style="margin-top:0;">⚠️ Avisos da safra (${av.length})</div>` + (av.length ? `<div class="card" style="padding:2px 12px;margin-bottom:6px;">${av.slice(0,15).map(v=>`<div class="aviso-row" data-avisoabrir="${esc(v.a.id)}"><span class="aviso-ic" style="background:${tipoDe(v.a).cor}">${tipoDe(v.a).ic}</span><div class="grow"><b style="${v.grave?'color:var(--danger);':''}font-size:13px;">${esc(v.txt)}</b><div class="campo-sub">${esc(tituloAcao(v.a))}</div></div></div>`).join('')}</div>` : `<div class="field-hint" style="margin-bottom:8px;">Nada pendente: placas vencendo e ações planejadas aparecem aqui.</div>`); })()}
+    <div class="section-title">Esperando a sua aprovação (${aprovar.length})</div>
+    ${aprovar.length ? aprovar.map(cardSolicitacao).join('') : `<div class="field-hint" style="margin-bottom:8px;">Nenhuma alteração esperando por você.</div>`}
+    <div class="section-title">Pedidos que você fez</div>
+    ${meus.length ? meus.map(cardMeuPedido).join('') : `<div class="field-hint">Você ainda não pediu alterações em ações de outros consultores.</div>`}
+    <button type="button" class="btn btn-primary btn-block" style="margin-top:14px;" id="notifFechar">Fechar</button>`;
+  document.getElementById('notifFechar').addEventListener('click', closeModal);
+  wrap.querySelectorAll('[data-avisoabrir]').forEach(b=>b.addEventListener('click', ()=>{ closeModal(); abrirAcao(b.dataset.avisoabrir); }));
+  const at = document.getElementById('notifAtivar');
+  if(at) at.addEventListener('click', ()=>{
+    Notification.requestPermission().then(p=>{ toast(p==='granted' ? 'Avisos ativados ✓' : 'Avisos não autorizados neste celular'); desenharNotificacoes(); });
+  });
+  const acha = id => (STATE.solicPendentes||[]).concat(STATE.minhasSolic||[]).find(s=>s.id===id);
+  wrap.querySelectorAll('[data-aceitar]').forEach(b=>b.addEventListener('click', async ()=>{
+    const s = acha(b.dataset.aceitar); if(!s) return;
+    b.disabled = true;
+    await aceitarSolicitacao(s);
+  }));
+  wrap.querySelectorAll('[data-recusar]').forEach(b=>b.addEventListener('click', ()=>{
+    const s = acha(b.dataset.recusar); if(!s) return;
+    const motivo = prompt(`Recusar a alteração de ${s.solicitante}?\nSe quiser, escreva o motivo (ele/ela vai ver):`, '');
+    if(motivo===null) return;
+    decidirSolicitacao(s, 'recusada', motivo.trim());
+    toast('Alteração recusada — nada foi mudado na ação');
+  }));
+  wrap.querySelectorAll('[data-cancelar]').forEach(b=>b.addEventListener('click', ()=>{
+    const s = acha(b.dataset.cancelar); if(!s) return;
+    if(!confirm('Cancelar este pedido de alteração?')) return;
+    decidirSolicitacao(s, 'cancelada', '');
+    toast('Pedido cancelado');
+  }));
+  wrap.querySelectorAll('[data-vercampo]').forEach(b=>b.addEventListener('click', ()=>{
+    const c = STATE.acoes.find(x=>x.id===b.dataset.vercampo);
+    if(!c){ toast('Esta ação não existe mais'); return; }
+    closeModal(); abrirAcao(c.id);
+  }));
+}
+function decidirSolicitacao(s, status, motivo, extra){
+  const dados = Object.assign({ status, decididoEm:new Date().toISOString(), decididoPor:STATE.consultor, vistoSolicitante: status==='cancelada' }, motivo ? { motivo } : {}, extra||{});
+  if(!STATE.db){ Object.assign((STATE.solicLocal||[]).find(x=>x.id===s.id)||s, dados); recalcSolicLocal(); return; }
+  gravarSemEsperar(STATE.db.collection(ALTERACOES_COLLECTION).doc(s.id).update(dados));
+}
+
+async function aceitarSolicitacao(s){
+  const acao = STATE.acoes.find(c=>c.id===s.campoId);
+  if(!acao){ decidirSolicitacao(s, 'recusada', 'A ação não existe mais.'); toast('A ação foi excluída — pedido encerrado'); return; }
+  if(!decideSolicitacao(s)){ toast('Só quem lançou a ação pode aceitar.'); return; }
+  const patch = {};
+  (s.mudancas||[]).forEach(m=>{
+    const partes = String(m.caminho).split('.');
+    const topo = partes[0], resto = partes.slice(1).join('.');
+    patch[topo] = resto ? comCaminho(patch[topo] !== undefined ? patch[topo] : acao[topo], resto, m.depois) : m.depois;
+  });
+  patch.updatedAt = new Date().toISOString();
+  const decisao = { status:'aceita', decididoEm:patch.updatedAt, decididoPor:STATE.consultor, vistoSolicitante:false };
+  if(!STATE.db){
+    Object.assign(acao, patch);
+    Object.assign((STATE.solicLocal||[]).find(x=>x.id===s.id)||s, decisao);
+    recalcSolicLocal(); renderAll();
+  } else {
+    const lote = STATE.db.batch();
+    lote.update(STATE.db.collection(FIRESTORE_COLLECTION).doc(acao.id), semUndefined(patch));
+    lote.update(STATE.db.collection(ALTERACOES_COLLECTION).doc(s.id), decisao);
+    gravarSemEsperar(lote.commit());
+  }
+  toast('Alteração aceita ✓ — já está valendo na ação');
+}
+
+
+/* ---------------------------------------------------------------
+   5) PORTA DE ENTRADA (consultor + senha + safra)
+------------------------------------------------------------------*/
+function initGate(){
+  iniciarBanco();
+  preencherGateNomes();
+  document.getElementById('gateSenha').addEventListener('keydown', e=>{ if(e.key==='Enter') onGateSubmit(); });
+  document.getElementById('gateNome').addEventListener('change', atualizarDicaGate);
+  document.getElementById('gateSafra').innerHTML = listaSafras().map(sf=>`<option ${sf===SAFRA_PADRAO?'selected':''}>${sf}</option>`).join('');
+  document.getElementById('gateBtn').addEventListener('click', onGateSubmit);
+  const atualizarEsqueci = ()=>{ document.getElementById('gateEsqueci').hidden = !mesmoConsultor(document.getElementById('gateNome').value, RESPONSAVEL); };
+  document.getElementById('gateNome').addEventListener('change', atualizarEsqueci);
+  document.getElementById('gateEsqueci').addEventListener('click', ()=>abrirRecuperarSenhaAdmin(()=>{
+    const safra = document.getElementById('gateSafra').value || SAFRA_PADRAO;
+    STATE.consultor = RESPONSAVEL; STATE.safraAtual = safra; saveConsultorLocal({ nome:RESPONSAVEL, safra }); showApp();
+  }));
+  const saved = loadConsultorLocal();
+  if(saved && saved.nome){
+    if(entrarLembrado(saved)) return;
+    // usuário cadastrado pelo administrador: espera a lista de usuários carregar
+    if(!STATE.usuariosCarregados){ STATE.loginPendente = saved; return; }
+    toast(`"${saved.nome}" não está autorizado — escolha um nome da lista.`);
+  }
+}
+// Entra direto com o nome lembrado neste celular (se ainda tiver acesso).
+function entrarLembrado(saved){
+  const autorizado = saved && saved.nome && nomeAutorizado(saved.nome);
+  if(!autorizado) return false;
+  STATE.consultor = autorizado;
+  // Safra 2026/27 passa a ser a padrão — quem ainda estava em 2025/26 é migrado.
+  STATE.safraAtual = (!saved.safra || saved.safra==="2025/26") ? SAFRA_PADRAO : saved.safra;
+  if(saved.safra!==STATE.safraAtual || saved.nome!==autorizado) saveConsultorLocal({ nome:autorizado, safra:STATE.safraAtual });
+  showApp();
+  return true;
+}
+function preencherGateNomes(){
+  const sel = document.getElementById('gateNome');
+  if(!sel) return;
+  const atual = sel.value;
+  const nomes = usuariosAtivos().map(u=>u.nome).sort((a,b)=>a.localeCompare(b,'pt-BR'));
+  sel.innerHTML = `<option value="">— Selecione seu nome —</option>` + nomes.map(n=>`<option ${n===atual?'selected':''}>${esc(n)}</option>`).join('');
+}
+function atualizarRotuloConsultor(){
+  const el = document.getElementById('consultorLabel');
+  if(el) el.textContent = `${somenteLeitura() ? '👁️ ' : ''}${STATE.consultor} · ${STATE.safraAtual}`;
+}
+// Chamado sempre que a lista de usuários/permissões muda no banco.
+function aoCarregarUsuarios(){
+  STATE.usuariosCarregados = true;
+  preencherGateNomes();
+  atualizarDicaGate();
+  const app = document.getElementById('app');
+  if(STATE.loginPendente && app && app.hidden){
+    const p = STATE.loginPendente; STATE.loginPendente = null;
+    if(!entrarLembrado(p)) toast(`"${p.nome}" não está autorizado — escolha um nome da lista.`);
+    return;
+  }
+  if(STATE.consultor && app && !app.hidden){
+    if(!nomeAutorizado(STATE.consultor) && STATE.usuariosDoServidor){
+      toast("Seu acesso foi desativado pelo administrador.");
+      setTimeout(trocarConsultor, 1800);
+      return;
+    }
+    atualizarRotuloConsultor();
+    renderAll();
+  }
+}
+async function onGateSubmit(){
+  const nome = nomeAutorizado(document.getElementById('gateNome').value);
+  const safra = document.getElementById('gateSafra').value || SAFRA_PADRAO;
+  const senha = document.getElementById('gateSenha').value;
+  if(!nome){ toast("Selecione o seu nome"); return; }
+  if(STATE.acessos==null){ toast(navigator.onLine ? "Carregando... tente de novo em instantes" : "📴 O primeiro acesso em um celular precisa de internet"); return; }
+  const entrar = ()=>{ STATE.consultor = nome; STATE.safraAtual = safra; saveConsultorLocal({ nome, safra }); showApp(); };
+  if(registroSenha(nome)){
+    if(!(await conferirSenhaDe(nome, senha))){ toast("Senha incorreta"); document.getElementById('gateSenha').select(); return; }
+    entrar(); return;
+  }
+  // primeiro acesso deste consultor: senha padrão e depois cria a própria
+  if(STATE.db && !STATE.acessosDoServidor && !navigator.onLine){ toast("📴 O primeiro acesso precisa de internet"); return; }
+  if(semAcento(normNome(senha)) !== SENHA_PRIMEIRO_ACESSO){ toast("No primeiro acesso use a senha padrão"); return; }
+  abrirCriarSenha({ nome, obrigatorio:true, aoConcluir: entrar });
+}
+function showApp(){
+  document.getElementById('gate').hidden = true;
+  document.getElementById('app').hidden = false;
+  atualizarRotuloConsultor();
+  document.getElementById('btnConfig').addEventListener('click', abrirConfiguracoes);
+  document.getElementById('btnNotif').addEventListener('click', abrirNotificacoes);
+  document.querySelector('.consultor-chip').addEventListener('click', abrirSeletorSafra);
+  document.getElementById('fabNovo').addEventListener('click', ()=>{
+    const k = TAB2TIPO[STATE.telaAtual];
+    if(k) abrirFormAcao(k); else abrirEscolhaTipo();
+  });
+  document.querySelectorAll('#mainTabs .tab').forEach(btn=>btn.addEventListener('click', ()=>{
+    if(STATE.telaAtual==='form' && !confirm('Sair sem salvar esta ação?')) return;
+    STATE.form = null; STATE.formPronto = false;
+    irPara(btn.dataset.maintab);
+  }));
+  initFirestore();
+  atualizarSync();
+  renderAll();
+  verificarSenhaCriada();
+}
+function trocarConsultor(){
+  try{ localStorage.removeItem(LS_KEY); }catch(e){}
+  location.reload();
+}
+function abrirEscolhaTipo(){
+  if(bloqueadoLeitura('lançar ações')) return;
+  openModal(`<h3>O que você quer lançar?</h3>
+    <div class="escolha-tipo" style="margin-top:12px;">${Object.entries(TIPOS).map(([k,t])=>`<button type="button" data-esctipo="${k}" style="background:${t.cor}"><span>${t.ic}</span>${t.um}</button>`).join('')}</div>
+    <button class="btn btn-block" style="margin-top:12px;" id="etFechar">Cancelar</button>`);
+  document.getElementById('etFechar').addEventListener('click', closeModal);
+  document.querySelectorAll('[data-esctipo]').forEach(b=>b.addEventListener('click', ()=>{ closeModal(); abrirFormAcao(b.dataset.esctipo); }));
+}
+
+/* ---------------------------------------------------------------
+   6) RENDER — DESPACHANTE PRINCIPAL
+------------------------------------------------------------------*/
+const VIEWS = ["dashboard","campos","placas","dias","treinamentos","galeria","relatorios","acao","form"];
+function renderAll(){
+  if(document.getElementById('app').hidden) return;
+  const tela = STATE.telaAtual;
+  VIEWS.forEach(v=>{
+    const el = document.getElementById('view-'+v);
+    if(!el) return;
+    el.hidden = v !== tela;
+    if(el.hidden){ el.innerHTML = ""; if(v==='form') STATE.formPronto = false; }
+  });
+  if(tela!=='dashboard' && STATE.mapa){ try{ STATE.mapa.remove(); }catch(e){} STATE.mapa = null; }
+  document.getElementById('fabNovo').hidden = somenteLeitura() || !(tela==="dashboard" || TAB2TIPO[tela]);
+  const tabAtiva = (tela==="acao"||tela==="form") ? STATE.origemLista : tela;
+  document.querySelectorAll('#mainTabs .tab').forEach(b=>b.classList.toggle('active', b.dataset.maintab===tabAtiva));
+  if(tela==="dashboard") renderDashboard();
+  else if(TAB2TIPO[tela]) renderListaTipo(tela);
+  else if(tela==="galeria") renderGaleria();
+  else if(tela==="relatorios") renderRelatorios();
+  else if(tela==="acao") renderAcaoDetalhe();
+  else if(tela==="form") renderForm();
+}
+function abrirSeletorSafra(){
+  openModal(`
+    <h3>🗓️ Safra</h3>
+    <p class="field-hint" style="margin-bottom:10px;">O app mostra só as ações da safra escolhida. Para juntar safras, use 📈 Relatórios › Todas as safras.</p>
+    <div class="vstack" style="gap:6px;">
+      ${listaSafras().map(sf=>{ const n = STATE.acoes.filter(c=>(c.safra||SAFRA_PADRAO)===sf).length;
+        return `<button type="button" class="btn btn-block ${sf===STATE.safraAtual?'btn-primary':''}" data-escsafra="${sf}" style="justify-content:space-between;">${sf}<span style="font-weight:500;font-size:12px;">${n?n+' ação(ões)':''}</span></button>`; }).join('')}
+    </div>
+    <button class="btn btn-block" style="margin-top:10px;" id="safraFechar">Fechar</button>`);
+  document.getElementById('safraFechar').addEventListener('click', closeModal);
+  document.querySelectorAll('[data-escsafra]').forEach(b=>b.addEventListener('click', ()=>{
+    STATE.safraAtual = b.dataset.escsafra;
+    saveConsultorLocal({ nome:STATE.consultor, safra:STATE.safraAtual });
+    atualizarRotuloConsultor();
+    STATE.galSel.clear(); STATE.avisoAberturaMostrado = false;
+    closeModal(); STATE.telaAtual = 'dashboard'; renderAll();
+    toast(`Safra ${STATE.safraAtual}`);
+  }));
+}
+
+
+/* ---------------------------------------------------------------
+   BACKUP E RESTAURAÇÃO
+   Gera um arquivo .json com TODOS os dados (campos de todas as safras,
+   listas de materiais do protocolo, tabela de desconto e, se quiser, as
+   fotos). Guarde o arquivo no Google Drive/e-mail. A restauração regrava
+   os campos do arquivo (recria os apagados e volta os alterados ao estado
+   do backup); campos criados depois do backup não são apagados.
+------------------------------------------------------------------*/
+const LS_BACKUP = 'agrigon_ultimo_backup';
+function ultimoBackup(){ try{ return localStorage.getItem(LS_BACKUP); }catch(e){ return null; } }
+function diasDesdeBackup(){ const u = ultimoBackup(); return u ? Math.floor((Date.now()-new Date(u).getTime())/86400000) : null; }
+function semUndefined(o){ return JSON.parse(JSON.stringify(o)); }
+async function gerarBackup(incluirFotos){
+  if(STATE.db && !navigator.onLine) throw new Error('offline');
+  const dados = { app:'agrigon', versao:1, geradoEm:new Date().toISOString(), geradoPor:STATE.consultor, campos:[], config:[], fotos:[] };
+  if(STATE.db){
+    const sc = await STATE.db.collection(FIRESTORE_COLLECTION).get();
+    dados.campos = sc.docs.map(d=>({ id:d.id, ...d.data() }));
+    const cf = await STATE.db.collection(CATALOGO_COLLECTION).get();
+    dados.config = cf.docs.map(d=>({ id:d.id, ...d.data() }));
+    const sf = await STATE.db.collection(FOTOS_COLLECTION).get();
+    dados.fotos = incluirFotos ? sf.docs.map(d=>({ id:d.id, ...d.data() })) : [];
+    try{ const sa = await STATE.db.collection(ALTERACOES_COLLECTION).get(); dados.alteracoes = sa.docs.map(d=>({ id:d.id, ...d.data() })); }
+    catch(e){ console.warn('Backup sem os pedidos de alteração:', e); }
+  } else {
+    dados.campos = STATE.acoes.map(c=>semUndefined(c));
+  }
+  const blob = new Blob([JSON.stringify(dados)], { type:'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `backup_agrigon_${todayISO()}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 5000);
+  try{ localStorage.setItem(LS_BACKUP, new Date().toISOString()); }catch(e){}
+  return { campos:dados.campos.length, config:dados.config.length, fotos:dados.fotos.length, mb: blob.size/1048576 };
+}
+async function gravarEmLotes(colecao, docs, tamanho){
+  for(let i=0;i<docs.length;i+=tamanho){
+    const lote = STATE.db.batch();
+    docs.slice(i,i+tamanho).forEach(({ id, ...dados })=>lote.set(STATE.db.collection(colecao).doc(id), dados));
+    await lote.commit();
+  }
+}
+async function restaurarBackup(dados){
+  if(STATE.db && !navigator.onLine) throw new Error('Sem internet — para restaurar é preciso estar conectado.');
+  if(!dados || dados.app!=='agrigon' || !Array.isArray(dados.campos)) throw new Error('Arquivo não é um backup do Agrigon');
+  if(STATE.db){
+    await gravarEmLotes(FIRESTORE_COLLECTION, dados.campos, 100);
+    await gravarEmLotes(CATALOGO_COLLECTION, dados.config||[], 100);
+    await gravarEmLotes(FOTOS_COLLECTION, dados.fotos||[], 20); // fotos são grandes: lotes pequenos
+    if(Array.isArray(dados.alteracoes) && dados.alteracoes.length) await gravarEmLotes(ALTERACOES_COLLECTION, dados.alteracoes, 100);
+  } else {
+    dados.campos.forEach(c=>{ const i = STATE.acoes.findIndex(x=>x.id===c.id); if(i>=0) STATE.acoes[i] = c; else STATE.acoes.push(c); });
+    renderAll();
+  }
+  return dados.campos.length;
+}
+function abrirBackup(){
+  const d = diasDesdeBackup();
+  openModal(`
+    <h3>💾 Backup</h3>
+    <p class="field-hint" style="margin-bottom:10px;">Os dados ficam guardados no servidor (Firebase/Google), mas o backup protege contra exclusão por engano. Baixe o arquivo uma vez por mês e guarde no Google Drive ou mande para o seu e-mail.</p>
+    <div class="field-hint" style="margin-bottom:10px;">Último backup neste aparelho: <b>${d==null?'nunca':d===0?'hoje':`há ${d} dia(s)`}</b></div>
+    <label class="hstack" style="gap:8px;font-size:13px;margin-bottom:10px;"><input type="checkbox" id="bkFotos"> Incluir as fotos em tamanho cheio (arquivo fica bem maior)</label>
+    <button class="btn btn-primary btn-block" id="bkBaixar">⬇️ Baixar backup completo</button>
+    ${ehResponsavel() ? `<div class="section-title">Restaurar</div>
+    <div class="field-hint" style="margin-bottom:6px;">Regrava as ações do arquivo (recria as apagadas e volta as alteradas ao estado do backup). Ações criadas depois do backup continuam.</div>
+    <input type="file" id="bkArquivo" accept=".json,application/json" style="margin-bottom:8px;">
+    <div class="field"><label>Senha do responsável (${RESPONSAVEL})</label><input type="password" id="bkSenha" placeholder="Sua senha"></div>
+    <button class="btn btn-danger btn-block" id="bkRestaurar">♻️ Restaurar backup</button>` : `<div class="field-hint" style="margin-top:10px;">Restaurar um backup é feito pelo responsável (${RESPONSAVEL}).</div>`}
+    <div class="field-hint" id="bkStatus" style="margin-top:8px;"></div>
+    <button class="btn btn-block" style="margin-top:10px;" id="bkFechar">Fechar</button>`);
+  const st = document.getElementById('bkStatus');
+  document.getElementById('bkFechar').addEventListener('click', closeModal);
+  document.getElementById('bkBaixar').addEventListener('click', async ()=>{
+    const b = document.getElementById('bkBaixar'); b.disabled = true; b.textContent = 'Gerando...';
+    try{ const r = await gerarBackup(document.getElementById('bkFotos').checked);
+      st.innerHTML = `✓ Backup gerado: ${r.campos} ação(ões), ${r.config} configuração(ões), ${r.fotos} foto(s) · ${fmt(r.mb,1)} MB.`; toast("Backup baixado ✓");
+    }catch(e){ console.error(e); st.textContent = e.message==='offline' ? '📴 Para baixar o backup completo é preciso estar com internet.' : 'Erro ao gerar o backup — verifique a conexão.'; }
+    b.disabled = false; b.textContent = '⬇️ Baixar backup completo';
+  });
+  document.getElementById('bkRestaurar')?.addEventListener('click', async ()=>{
+    const f = document.getElementById('bkArquivo').files[0];
+    if(!f){ toast("Escolha o arquivo de backup"); return; }
+    if(!ehResponsavel() || !(await conferirSenhaDe(STATE.consultor, document.getElementById('bkSenha').value))){ st.innerHTML = '<span style="color:var(--danger);">Senha incorreta.</span>'; return; }
+    let dados;
+    try{ dados = JSON.parse(await f.text()); }catch(e){ st.textContent = 'Arquivo inválido.'; return; }
+    if(!confirm(`Restaurar ${dados.campos?.length||0} ação(ões) do backup de ${dados.geradoEm?new Date(dados.geradoEm).toLocaleString('pt-BR'):'?'}?`)) return;
+    const b = document.getElementById('bkRestaurar'); b.disabled = true; b.textContent = 'Restaurando...';
+    try{ const n = await restaurarBackup(dados); st.innerHTML = `✓ ${n} ação(ões) restaurada(s).`; toast("Backup restaurado ✓"); }
+    catch(e){ console.error(e); st.textContent = e.message || 'Erro ao restaurar.'; }
+    b.disabled = false; b.textContent = '♻️ Restaurar backup';
+  });
+}
+/* ---------------------------------------------------------------
+   APP INSTALÁVEL (iPhone e Android) + funcionamento sem sinal
+------------------------------------------------------------------*/
+function rodandoComoApp(){ return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true; }
+function ehIOS(){ return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1); }
+window.addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); STATE.promptInstalar = e; });
+window.addEventListener('appinstalled', ()=>{ STATE.promptInstalar = null; toast("App instalado ✓"); renderAll(); });
+if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost' || location.hostname==='127.0.0.1')){
+  window.addEventListener('load', ()=>{ navigator.serviceWorker.register('sw.js').catch(err=>console.warn('Service worker:', err)); });
+}
+async function instalarApp(){
+  if(STATE.promptInstalar){
+    STATE.promptInstalar.prompt();
+    const r = await STATE.promptInstalar.userChoice.catch(()=>null);
+    STATE.promptInstalar = null;
+    if(r && r.outcome==='accepted') toast("Instalando...");
+    renderAll(); return;
+  }
+  abrirComoInstalar();
+}
+function abrirComoInstalar(){
+  const ios = ehIOS();
+  openModal(`
+    <h3>📲 Instalar o app no celular</h3>
+    ${rodandoComoApp() ? `<div class="field-hint" style="color:var(--green-dark);margin-bottom:8px;"><b>✓ Você já está usando o app instalado.</b></div>` : ''}
+    <div class="section-title">${ios?'📱 iPhone (este aparelho)':'📱 iPhone'}</div>
+    <ol class="passos-inst">
+      <li>Abra o link do app no <b>Safari</b> (não funciona pelo Chrome no iPhone).</li>
+      <li>Toque em <b>Compartilhar</b> (quadrado com a seta ⬆️, na barra de baixo).</li>
+      <li>Role e toque em <b>"Adicionar à Tela de Início"</b> → <b>Adicionar</b>.</li>
+      <li>Abra sempre pelo ícone <b>Agrigon</b> na tela de início.</li>
+    </ol>
+    <div class="section-title">${!ios?'🤖 Android (este aparelho)':'🤖 Android'}</div>
+    <ol class="passos-inst">
+      <li>Abra o link do app no <b>Chrome</b>.</li>
+      <li>Toque nos <b>3 pontinhos ⋮</b> (canto de cima) → <b>"Instalar app"</b> (ou "Adicionar à tela inicial").</li>
+      <li>Confirme em <b>Instalar</b>. O ícone <b>Agrigon</b> aparece junto dos outros apps.</li>
+    </ol>
+    <div class="field-hint" style="background:var(--yellow-soft);border-radius:10px;padding:8px 10px;color:var(--ink);margin-top:8px;">
+      📴 <b>Sem sinal:</b> abra o app pelo menos uma vez com internet depois de instalar. Daí em diante dá para lançar sem sinal: fica salvo no celular e sobe sozinho quando a internet voltar (a bolinha no topo fica <b>amarela</b> enquanto tiver lançamento esperando enviar). Não desinstale o app nem limpe os dados do navegador com lançamentos pendentes.
+    </div>
+    ${STATE.promptInstalar ? `<button class="btn btn-primary btn-block" style="margin-top:10px;" id="instAgora">📲 Instalar agora</button>` : ''}
+    <button class="btn btn-block" style="margin-top:8px;" id="instFechar">Fechar</button>`);
+  document.getElementById('instFechar').addEventListener('click', closeModal);
+  const b = document.getElementById('instAgora'); if(b) b.addEventListener('click', ()=>{ closeModal(); instalarApp(); });
+}
+function salvarUsuarioCfg(nome, dados){
+  const k = canonNome(nome), ant = registroUsuario(nome) || {};
+  const reg = Object.assign({}, ant, dados, { nome: ant.nome || nome, atualizadoEm: new Date().toISOString(), atualizadoPor: STATE.consultor });
+  STATE.usuariosCfg = { ...(STATE.usuariosCfg||{}), [k]: reg };
+  if(STATE.db) gravarSemEsperar(STATE.db.collection(CATALOGO_COLLECTION).doc(USUARIOS_DOC).set({ usuarios: { [k]: reg } }, { merge:true }));
+  else { try{ localStorage.setItem(LS_USUARIOS_LOCAL, JSON.stringify(STATE.usuariosCfg)); }catch(e){} }
+}
+function cardUsuario(u){
+  const r = registroSenha(u.nome), adm = u.permissao==='admin';
+  return `
+    <div style="padding:10px 0;border-bottom:1px solid var(--line);${u.ativo?'':'opacity:.65;'}">
+      <div class="hstack" style="justify-content:space-between;gap:8px;align-items:flex-start;">
+        <div><b>${esc(u.nome)}</b> ${!u.ativo?'<span class="badge badge-danger">Desativado</span>':''}
+          <div class="field-hint" style="margin:2px 0 0;">${r ? `🔑 senha criada em ${fmtDate((r.atualizadoEm||'').slice(0,10))}` : '🔑 ainda não criou a senha'}${!u.base && u.criadoEm ? ` · cadastrado em ${fmtDate(u.criadoEm.slice(0,10))}` : ''}</div>
+        </div>
+        ${adm ? `<span class="badge badge-colheita" style="flex:none;">👑 Administrador</span>` : `<span class="badge ${u.permissao==='editar'?'badge-estande':'badge-implantacao'}" style="flex:none;">${PERMISSOES[u.permissao].icon} ${PERMISSOES[u.permissao].curto}</span>`}
+      </div>
+      ${adm ? '' : `
+      <div class="hstack" style="gap:6px;margin-top:8px;flex-wrap:wrap;">
+        <select data-uperm="${esc(u.nome)}" class="sel-perm" ${u.ativo?'':'disabled'}>
+          <option value="visualizar" ${u.permissao==='visualizar'?'selected':''}>👁️ Somente visualizar</option>
+          <option value="editar" ${u.permissao==='editar'?'selected':''}>✏️ Visualizar e alterar</option>
+        </select>
+        <button type="button" class="btn btn-sm ${u.ativo?'btn-danger':'btn-primary'}" data-uativo="${esc(u.nome)}">${u.ativo?'Desativar':'Reativar'}</button>
+        ${r && u.ativo ? `<button type="button" class="btn btn-sm" data-redef="${esc(u.nome)}">Redefinir senha</button>` : ''}
+      </div>`}
+    </div>`;
+}
+function abrirGerenciarUsuarios(){
+  if(!ehResponsavel()) return;
+  const ordemPerm = { admin:0, editar:1, visualizar:2 };
+  const lista = listaUsuarios().sort((a,b)=> (b.ativo-a.ativo) || (ordemPerm[a.permissao]-ordemPerm[b.permissao]) || a.nome.localeCompare(b.nome,'pt-BR'));
+  openModal(`
+    <h3>👥 Usuários e permissões</h3>
+    <p class="field-hint" style="margin-bottom:10px;">Só você (administrador) vê esta tela. Desativar não apaga nada: a pessoa só deixa de entrar, e tudo o que ela lançou continua salvo.</p>
+    <div class="card" style="padding:12px;margin-bottom:6px;">
+      <div class="section-title" style="margin-top:0;">➕ Adicionar usuário</div>
+      <div class="field"><label>Nome</label><input id="nuNome" placeholder="Ex.: João" autocomplete="off" maxlength="40"></div>
+      <div class="field"><label>Permissão</label>
+        <select id="nuPerm">
+          <option value="visualizar">👁️ Somente visualizar</option>
+          <option value="editar">✏️ Visualizar e alterar</option>
+        </select></div>
+      <div class="field-hint" id="nuErro" style="color:var(--danger);display:none;margin-bottom:6px;"></div>
+      <button type="button" class="btn btn-primary btn-block" id="nuAdd">Adicionar usuário</button>
+      <div class="field-hint" style="margin-top:6px;">No primeiro acesso a pessoa escolhe o nome na tela de entrada, digita a senha padrão <b>${esc(SENHA_PRIMEIRO_ACESSO)}</b> e cria a própria senha.</div>
+    </div>
+    <div class="section-title">Usuários (${lista.filter(u=>u.ativo).length} ativos)</div>
+    ${lista.map(cardUsuario).join('')}
+    <div class="field-hint" style="margin-top:10px;">✏️ <b>Visualizar e alterar</b>: lança as próprias ações e pode alterar ações de outros consultores — cada alteração só vale depois que quem lançou aceitar (chega no 🔔).<br>👁️ <b>Somente visualizar</b>: vê tudo e gera relatórios, mas não lança nem altera nada.</div>
+    <button type="button" class="btn btn-block" style="margin-top:12px;" id="guFechar">Fechar</button>`);
+  document.getElementById('guFechar').addEventListener('click', closeModal);
+  const erro = t=>{ const e = document.getElementById('nuErro'); e.textContent = t; e.style.display = ''; };
+  document.getElementById('nuAdd').addEventListener('click', ()=>{
+    const nome = document.getElementById('nuNome').value.trim().replace(/\s+/g,' ');
+    const permissao = document.getElementById('nuPerm').value;
+    if(nome.length < 2){ erro("Digite o nome (pelo menos 2 letras)."); return; }
+    const existente = listaUsuarios().find(u=>mesmoConsultor(u.nome, nome));
+    if(existente){ erro(existente.ativo ? `"${existente.nome}" já está cadastrado.` : `"${existente.nome}" já existe e está desativado — toque em Reativar na lista.`); return; }
+    if(!exigeInternet('cadastrar usuários')) return;
+    salvarUsuarioCfg(nome, { nome, permissao, ativo:true, criadoEm:new Date().toISOString(), criadoPor:STATE.consultor });
+    toast(`${nome} cadastrado(a) ✓ — senha do primeiro acesso: ${SENHA_PRIMEIRO_ACESSO}`);
+    abrirGerenciarUsuarios();
+  });
+  document.querySelectorAll('[data-uperm]').forEach(sel=>sel.addEventListener('change', ()=>{
+    salvarUsuarioCfg(sel.dataset.uperm, { permissao: sel.value });
+    toast(`${sel.dataset.uperm}: ${PERMISSOES[sel.value].label} ✓`);
+    abrirGerenciarUsuarios();
+  }));
+  document.querySelectorAll('[data-uativo]').forEach(b=>b.addEventListener('click', ()=>{
+    const nome = b.dataset.uativo;
+    const u = listaUsuarios().find(x=>x.nome===nome);
+    if(!u) return;
+    if(u.ativo && !confirm(`Desativar ${nome}? Ele(a) não vai conseguir entrar no app. Tudo o que já lançou continua salvo e você pode reativar quando quiser.`)) return;
+    salvarUsuarioCfg(nome, { ativo: !u.ativo });
+    toast(u.ativo ? `${nome} desativado(a)` : `${nome} reativado(a) ✓`);
+    abrirGerenciarUsuarios();
+  }));
+  document.querySelectorAll('[data-redef]').forEach(b=>b.addEventListener('click', async ()=>{
+    const nome = b.dataset.redef;
+    const ok = await pedirSenha("Redefinir senha", `Apagar a senha de <b>${esc(nome)}</b>? Ele(a) vai entrar com a senha padrão e criar uma nova.`, "Redefinir");
+    if(ok){ redefinirSenha(nome); toast(`Senha de ${nome} redefinida`); }
+    abrirGerenciarUsuarios();
+  }));
+}
+// nome antigo (compatibilidade)
+function abrirGerenciarSenhas(){ abrirGerenciarUsuarios(); }
+/* ---- ⚙️ Configurações ---- */
+function abrirConfiguracoes(){
+  openModal(`
+    <h3>⚙️ Configurações</h3>
+    <div class="field-hint" style="margin-bottom:12px;">Consultor: <b>${esc(STATE.consultor)}</b> · Safra: <b>${esc(STATE.safraAtual)}</b><br>Seu acesso: <b>${PERMISSOES[permissaoDe(STATE.consultor)].icon} ${PERMISSOES[permissaoDe(STATE.consultor)].label}</b></div>
+    <button class="btn btn-block" id="cfgSafra">🗓️ Trocar safra</button>
+    <button class="btn btn-block" style="margin-top:8px;" id="cfgSenha">🔑 Trocar minha senha</button>
+    ${ehResponsavel() ? `<button class="btn btn-block" style="margin-top:8px;" id="cfgSenhas">👥 Usuários e permissões</button>` : ''}
+    <button class="btn btn-block" style="margin-top:8px;" id="cfgTrocar">🚪 Sair (trocar de consultor)</button>
+    <button class="btn btn-block btn-yellow" style="margin-top:8px;" id="cfgBackup">💾 Backup e restauração</button>
+    <button class="btn btn-block" style="margin-top:8px;" id="cfgInstalar">📲 Instalar no celular</button>
+    ${ehResponsavel() ? `<div class="section-title">Zona de risco (só o responsável)</div>
+    <button class="btn btn-danger btn-block" id="cfgZerar">🗑️ Excluir todas as ações lançadas</button>
+    <div class="field-hint" style="margin-top:4px;">Pede a sua senha. Usado para recomeçar os lançamentos do zero.</div>` : ''}
+    <button class="btn btn-primary btn-block" style="margin-top:14px;" id="cfgFechar">Fechar</button>
+  `);
+  document.getElementById('cfgFechar').addEventListener('click', closeModal);
+  document.getElementById('cfgTrocar').addEventListener('click', trocarConsultor);
+  document.getElementById('cfgSenha').addEventListener('click', ()=>abrirCriarSenha({ pedirAtual:true }));
+  const bS = document.getElementById('cfgSenhas'); if(bS) bS.addEventListener('click', abrirGerenciarUsuarios);
+  document.getElementById('cfgSafra').addEventListener('click', abrirSeletorSafra);
+  document.getElementById('cfgBackup').addEventListener('click', abrirBackup);
+  document.getElementById('cfgInstalar').addEventListener('click', ()=>{ closeModal(); instalarApp(); });
+  const bZ = document.getElementById('cfgZerar'); if(bZ) bZ.addEventListener('click', abrirModalZerarAcoes);
+}
+/* ---------------------------------------------------------------
+   15a) CABEÇALHO PADRÃO DE TODOS OS PDFs — faixa azul com o logo
+   "Agrigon" em todas as páginas + data e paginação.
+------------------------------------------------------------------*/
+const CABECALHO_PDF_ALTURA = 40;
+function logoDataURL(){
+  const img = document.querySelector('.topbar img') || document.querySelector('#gate img');
+  return img ? img.src : null;
+}
+// Cabeçalho padrão de TODOS os PDFs: faixa azul no topo com o logo Agrigon.
+function rodapePDF(doc){
+  const logo = logoDataURL();
+  const total = doc.internal.getNumberOfPages();
+  const W = doc.internal.pageSize.getWidth(), A = CABECALHO_PDF_ALTURA;
+  for(let i=1;i<=total;i++){
+    doc.setPage(i);
+    doc.setFillColor(15,42,74); doc.rect(0, 0, W, A, 'F');
+    doc.setFillColor(242,199,92); doc.rect(0, A, W, 2.5, 'F');
+    if(logo){ try{ doc.addImage(logo, 'PNG', 24, 7, 88, 26); }catch(e){ console.warn('logo no PDF', e); } }
+    doc.setFontSize(7.5); doc.setTextColor(215,228,245); doc.setFont(undefined,'normal');
+    doc.text(`Gerado em ${new Date().toLocaleString('pt-BR')} · página ${i} de ${total}`, W-24, 24, { align:'right' });
+  }
+}
+// margens das tabelas: o topo de cada página fica livre para o cabeçalho
+const MARGEM_PDF = { top: CABECALHO_PDF_ALTURA + 18, bottom: 30 };
+const Y0 = CABECALHO_PDF_ALTURA + 26; // primeira linha de texto abaixo do cabeçalho
+/* ---------------------------------------------------------------
+   7) AGRIGON — TIPOS DE AÇÃO DE DIFUSÃO
+   Cada ação é um documento em acoes_agrigon:
+   { tipo, safra, consultor, data, status, municipio, uf, cliente,
+     responsavel, obs, lat, lng, campos:{...dados do tipo},
+     fotos:[{ id, thumb }], criadoEm, updatedAt }
+   As fotos em tamanho cheio ficam em fotos_agrigon (uma por documento);
+   na ação fica só a miniatura, para a lista e a galeria abrirem rápido.
+------------------------------------------------------------------*/
+const TIPOS = {
+  campo:{ nome:'Campos de difusão', um:'Campo de difusão', ic:'🌱', tab:'campos', cor:'#1F6FD1', f:[
+    { k:'cultura', l:'Cultura', ic:'🌾', t:'select', o:['Soja','Milho','Algodão','Trigo','Feijão','Sorgo','Café','Cana','Pastagem','Outra'] },
+    { k:'produto', l:'Produto / variedade', ic:'🧪' },
+    { k:'area', l:'Área (ha)', ic:'📐', t:'number' },
+    { k:'plantio', l:'Data de plantio', ic:'📅', t:'date' },
+    { k:'colheita', l:'Data de colheita', ic:'🚜', t:'date' },
+    { k:'produtividade', l:'Produtividade (sc/ha)', ic:'📊', t:'number' },
+    { k:'testemunha', l:'Testemunha (sc/ha)', ic:'🎯', t:'number' } ]},
+  placa:{ nome:'Emplacamentos de rodovia', um:'Placa de rodovia', ic:'🪧', tab:'placas', cor:'#C8920A', f:[
+    { k:'rodovia', l:'Rodovia', ic:'🛣️' },
+    { k:'km', l:'KM', ic:'📍' },
+    { k:'sentido', l:'Sentido', ic:'🧭', t:'select', o:['Norte','Sul','Leste','Oeste','Ambos'] },
+    { k:'tamanho', l:'Tamanho da placa', ic:'📏', t:'select', o:['2 x 1 m','3 x 2 m','4 x 3 m','Outdoor 9 x 3 m','Outro'] },
+    { k:'arte', l:'Arte / produto divulgado', ic:'🖼️' },
+    { k:'instalacao', l:'Data de instalação', ic:'🏗️', t:'date' },
+    { k:'conservacao', l:'Estado de conservação', ic:'🔧', t:'select', o:['Ótimo','Bom','Regular','Ruim'] },
+    { k:'validade', l:'Validade do contrato', ic:'⏳', t:'date' } ]},
+  dia:{ nome:'Dias de campo', um:'Dia de campo', ic:'👨‍🌾', tab:'dias', cor:'#B4652B', f:[
+    { k:'tema', l:'Tema', ic:'🎯', w:1 },
+    { k:'participantes', l:'Nº de participantes', ic:'👥', t:'number' },
+    { k:'investimento', l:'Investimento (R$)', ic:'💰', t:'number' },
+    { k:'parceiros', l:'Parceiros', ic:'🤝' },
+    { k:'palestrantes', l:'Palestrantes', ic:'🎤' },
+    { k:'avaliacao', l:'Avaliação do evento', ic:'⭐', t:'select', o:['5 - Excelente','4 - Bom','3 - Regular','2 - Fraco','1 - Ruim'] } ]},
+  trein:{ nome:'Treinamentos', um:'Treinamento', ic:'🎓', tab:'treinamentos', cor:'#163A6B', f:[
+    { k:'tema', l:'Tema', ic:'📚', w:1 },
+    { k:'publico', l:'Público-alvo', ic:'👥' },
+    { k:'participantes', l:'Nº de participantes', ic:'🔢', t:'number' },
+    { k:'carga', l:'Carga horária (h)', ic:'⏱️', t:'number' },
+    { k:'instrutor', l:'Instrutor', ic:'🧑‍🏫' },
+    { k:'certificado', l:'Certificado', ic:'🏆', t:'select', o:['Sim','Não'] } ]}
+};
+const TAB2TIPO = Object.fromEntries(Object.entries(TIPOS).map(([k,t])=>[t.tab,k]));
+const STATUS_ACAO = ['Planejado','Em andamento','Concluído'];
+const STATUS_CLS = { 'Planejado':'badge-implantacao', 'Em andamento':'badge-estande', 'Concluído':'badge-colheita' };
+const UFS = 'AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO'.split(' ');
+const COMUNS = [
+  { k:'data', l:'Data', ic:'📅', t:'date', req:1 },
+  { k:'status', l:'Status', ic:'✅', t:'select', o:STATUS_ACAO },
+  { k:'municipio', l:'Município', ic:'📍', req:1 },
+  { k:'uf', l:'UF', ic:'🗺️', t:'select', o:UFS },
+  { k:'cliente', l:'Cliente / propriedade', ic:'🏡' },
+  { k:'responsavel', l:'Responsável', ic:'👤' },
+  { k:'obs', l:'Observações', ic:'📝', t:'area', w:1 }
+];
+// rótulos usados no histórico de alterações (🔔)
+Object.assign(ROTULOS_DADOS, { campos:'Dados', tipo:'Tipo', data:'Data', status:'Status', municipio:'Município', uf:'UF', cliente:'Cliente / propriedade', responsavel:'Responsável', obs:'Observações', fotos:'Fotos' });
+Object.values(TIPOS).forEach(t=>t.f.forEach(f=>{ ROTULOS_DADOS[f.k] = f.l; }));
+
+function tipoDe(a){ return TIPOS[a && a.tipo] || TIPOS.campo; }
+function tituloAcao(a){
+  const c = a.campos||{};
+  return a.cliente || c.tema || (c.rodovia ? c.rodovia + (c.km ? ' km '+c.km : '') : '') || c.produto || tipoDe(a).um;
+}
+function daSafra(a){ return (a.safra || SAFRA_PADRAO) === STATE.safraAtual; }
+function acoesDaSafra(){ return STATE.acoes.filter(daSafra); }
+function ordemData(a,b){ return String(b.data||'').localeCompare(String(a.data||'')) || String(b.criadoEm||'').localeCompare(String(a.criadoEm||'')); }
+function valorCampo(f, v){
+  if(v===null || v===undefined || v==='') return '';
+  if(f.t==='date') return fmtDate(v);
+  if(f.t==='number'){ const n = num(v); return isNaN(n) ? String(v) : n.toLocaleString('pt-BR',{ maximumFractionDigits:2 }); }
+  return String(v);
+}
+function destaques(a){
+  return tipoDe(a).f.filter(f=>valorCampo(f, (a.campos||{})[f.k])).map(f=>`${f.l}: ${valorCampo(f, a.campos[f.k])}`).join('; ');
+}
+function somaCampo(lista, k){ return lista.reduce((s,a)=>s + (num((a.campos||{})[k])||0), 0); }
+function textoBusca(a){ return [a.cliente,a.municipio,a.uf,a.responsavel,a.consultor,a.obs,tipoDe(a).um,...Object.values(a.campos||{})].join(' ').toLowerCase(); }
+function nomeArquivo(t){ return semAcento(String(t||'arquivo')).replace(/[^\w .-]+/g,'').replace(/\s+/g,'_').slice(0,70) || 'arquivo'; }
+function baixarArquivo(blobOuUrl, nome){
+  const a = document.createElement('a');
+  a.href = typeof blobOuUrl==='string' ? blobOuUrl : URL.createObjectURL(blobOuUrl);
+  a.download = nome; document.body.appendChild(a); a.click(); a.remove();
+  if(typeof blobOuUrl!=='string') setTimeout(()=>URL.revokeObjectURL(a.href), 8000);
+}
+
+/* ---- Avisos: placas vencendo, ações planejadas para os próximos dias ---- */
+function avisosAcoes(){
+  const h = todayISO(), lim30 = addDias(h,30), lim15 = addDias(h,15), out = [];
+  acoesDaSafra().forEach(a=>{
+    const c = a.campos||{};
+    if(a.tipo==='placa' && c.validade && c.validade <= lim30) out.push({ a, txt: c.validade < h ? `Contrato da placa vencido em ${fmtDate(c.validade)}` : `Contrato da placa vence em ${fmtDate(c.validade)}`, grave: c.validade < h });
+    if(a.tipo==='placa' && c.conservacao==='Ruim') out.push({ a, txt:'Placa em estado ruim — precisa de manutenção', grave:true });
+    if(a.status==='Planejado' && a.data && a.data>=h && a.data<=lim15) out.push({ a, txt:`Planejado para ${fmtDate(a.data)}` });
+    if(a.status==='Planejado' && a.data && a.data < h) out.push({ a, txt:`Planejado para ${fmtDate(a.data)} e ainda não concluído`, grave:true });
+  });
+  return out;
+}
+function mostrarAvisosAoAbrir(){
+  if(STATE.avisoAberturaMostrado) return;
+  STATE.avisoAberturaMostrado = true;
+  const n = avisosAcoes().length;
+  if(n) setTimeout(()=>toastFixo(`⚠️ ${n} aviso(s) na safra — veja no Início ou no 🔔`), 900);
+}
+
+/* ---------------------------------------------------------------
+   7a) INÍCIO (painel)
+------------------------------------------------------------------*/
+function renderDashboard(){
+  const el = document.getElementById('view-dashboard');
+  const base = acoesDaSafra();
+  const mes = todayISO().slice(0,7);
+  const avisos = avisosAcoes();
+  const nFotos = base.reduce((s,a)=>s+(a.fotos||[]).length,0);
+  const ult = base.slice().sort((a,b)=>String(b.criadoEm||'').localeCompare(String(a.criadoEm||''))).slice(0,5);
+  const comGps = base.filter(a=>a.lat!=null && a.lng!=null && !isNaN(a.lat) && !isNaN(a.lng));
+  el.innerHTML = `
+    <div class="stat-row">
+      <div class="stat"><b>${base.length}</b><span>Ações na safra</span></div>
+      <div class="stat"><b>${base.filter(a=>a.status==='Concluído').length}</b><span>Concluídas</span></div>
+      <div class="stat"><b>${fmtInt(somaCampo(base,'participantes'))}</b><span>Participantes</span></div>
+      <div class="stat"><b>${nFotos}</b><span>Fotos</span></div>
+    </div>
+    ${(()=>{ if(!ehResponsavel()) return ''; const d = diasDesdeBackup(); if(d!=null && d<30) return '';
+      return `<div class="field-hint" style="background:var(--yellow-soft);color:var(--ink);border-radius:10px;padding:8px 10px;margin-bottom:12px;display:flex;gap:8px;align-items:center;justify-content:space-between;">💾 ${d==null?'Nenhum backup feito neste aparelho ainda.':`Último backup há ${d} dias.`}<button type="button" class="btn btn-sm" id="dashBackup">Fazer backup</button></div>`; })()}
+    <div class="tile-grid tipo-grid">
+      ${Object.entries(TIPOS).map(([k,t])=>{ const l = base.filter(a=>a.tipo===k);
+        return `<button type="button" class="tile tile-tipo" style="--tc:${t.cor}" data-irtab="${t.tab}">
+          <span class="tile-ic">${t.ic}</span><b>${t.nome}</b>
+          <span class="tile-n">${l.length}</span>
+          <span>${l.filter(a=>(a.data||'').startsWith(mes)).length} neste mês</span>
+        </button>`; }).join('')}
+    </div>
+    ${avisos.length ? `<div class="section-title">⚠️ Atenção (${avisos.length})</div>
+      <div class="card" style="padding:4px 14px;">${avisos.slice(0,8).map(v=>`
+        <div class="aviso-row" data-abrir="${esc(v.a.id)}"><span class="aviso-ic" style="background:${tipoDe(v.a).cor}">${tipoDe(v.a).ic}</span>
+          <div class="grow"><b style="${v.grave?'color:var(--danger);':''}">${esc(v.txt)}</b><div class="campo-sub">${esc(tituloAcao(v.a))} · ${esc(v.a.municipio||'')}</div></div></div>`).join('')}</div>` : ''}
+    <div class="section-title">📈 Ações por mês</div>
+    <div class="card">${tplGraficoMeses(base)}</div>
+    ${comGps.length ? `<div class="section-title">🗺️ Mapa das ações (${comGps.length})</div><div class="card" style="padding:6px;"><div id="mapaAcoes"></div></div>` : ''}
+    <div class="section-title">🕘 Últimas ações lançadas</div>
+    ${ult.length ? ult.map(acaoCardHTML).join('') : `<div class="empty-state"><div class="big">🌾</div>Nenhuma ação lançada nesta safra.${somenteLeitura()?'':' Toque em "+" para lançar a primeira.'}</div>`}
+    <div class="footer-note">Agrigon · Safra ${esc(STATE.safraAtual)}</div>`;
+  const dbk = document.getElementById('dashBackup'); if(dbk) dbk.addEventListener('click', abrirBackup);
+  el.querySelectorAll('[data-irtab]').forEach(b=>b.addEventListener('click', ()=>irPara(b.dataset.irtab)));
+  el.querySelectorAll('[data-abrir]').forEach(c=>c.addEventListener('click', ()=>abrirAcao(c.dataset.abrir)));
+  ligarCards(el);
+  if(comGps.length) desenharMapa(comGps);
+}
+function tplGraficoMeses(base){
+  const meses = []; const d = new Date();
+  for(let i=11;i>=0;i--){ const x = new Date(d.getFullYear(), d.getMonth()-i, 1); meses.push(`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}`); }
+  const cont = meses.map(m=>Object.fromEntries(Object.keys(TIPOS).map(k=>[k, base.filter(a=>a.tipo===k && (a.data||'').startsWith(m)).length])));
+  const tot = c=>Object.values(c).reduce((s,v)=>s+v,0);
+  const mx = Math.max(1, ...cont.map(tot));
+  return `<div class="mes-bars">${cont.map((c,i)=>{ const t = tot(c);
+      return `<div class="mes-col"><em>${t||''}</em><div class="mes-stk" style="height:${t/mx*100}%">${Object.keys(TIPOS).map(k=>c[k]?`<i style="height:${c[k]/t*100}%;background:${TIPOS[k].cor}"></i>`:'').join('')}</div><small>${MESES_ABREV[+meses[i].slice(5)-1]}</small></div>`; }).join('')}</div>
+    <div class="mes-leg">${Object.values(TIPOS).map(t=>`<span><i style="background:${t.cor}"></i>${t.nome}</span>`).join('')}</div>`;
+}
+function desenharMapa(lista){
+  if(STATE.mapa){ try{ STATE.mapa.remove(); }catch(e){} STATE.mapa = null; }
+  if(typeof L==='undefined') return;
+  const box = document.getElementById('mapaAcoes'); if(!box) return;
+  const m = L.map(box, { scrollWheelZoom:false });
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom:18, attribution:'© OpenStreetMap' }).addTo(m);
+  const pts = [];
+  lista.forEach(a=>{
+    const p = [Number(a.lat), Number(a.lng)]; pts.push(p);
+    L.circleMarker(p, { radius:9, color:'#fff', weight:2, fillColor:tipoDe(a).cor, fillOpacity:.95 })
+      .addTo(m).bindTooltip(`${tipoDe(a).ic} ${esc(tituloAcao(a))}`).on('click', ()=>abrirAcao(a.id));
+  });
+  if(pts.length===1) m.setView(pts[0], 12); else m.fitBounds(pts, { padding:[24,24] });
+  STATE.mapa = m;
+}
+
+/* ---------------------------------------------------------------
+   7b) LISTA DE UM TIPO (Campos, Placas, Dias de campo, Treinamentos)
+------------------------------------------------------------------*/
+function acaoCardHTML(a){
+  const t = tipoDe(a), st = a.status || 'Planejado', foto = (a.fotos||[])[0];
+  const pend = (STATE.solicPendentes||[]).some(s=>s.status==='pendente' && s.campoId===a.id);
+  return `
+    <div class="campo-card acao-card" data-id="${esc(a.id)}" style="border-left:5px solid ${t.cor};">
+      <div class="campo-top">
+        <div class="grow">
+          <div class="campo-sub" style="color:${t.cor};font-weight:700;">${t.ic} ${t.um}</div>
+          <div class="campo-material">${esc(tituloAcao(a))}</div>
+          <div class="campo-sub">📅 ${fmtDate(a.data)} · 📍 ${esc(a.municipio||'—')}${a.uf?'/'+esc(a.uf):''}</div>
+        </div>
+        ${foto && foto.thumb ? `<img class="acao-thumb" alt="" src="${esc(foto.thumb)}">` : ''}
+      </div>
+      <div class="campo-meta">
+        <span class="badge ${STATUS_CLS[st]||'badge-implantacao'}">${esc(st)}</span>
+        ${pend ? '<span class="badge badge-dev">🔔 Alteração pendente</span>' : ''}
+        <span>👤 ${esc(a.consultor||'—')}</span>
+        ${t.f.slice(0,3).map(f=>{ const v = valorCampo(f,(a.campos||{})[f.k]); return v ? `<span>${f.ic} ${esc(v)}</span>` : ''; }).join('')}
+        ${(a.fotos||[]).length ? `<span>📷 ${a.fotos.length}</span>` : ''}
+      </div>
+    </div>`;
+}
+function ligarCards(raiz){ raiz.querySelectorAll('.acao-card').forEach(c=>c.addEventListener('click', ()=>abrirAcao(c.dataset.id))); }
+function statsTipo(k, l){
+  if(k==='campo'){ const prod = l.map(a=>num(a.campos?.produtividade)).filter(v=>!isNaN(v));
+    return [[l.length,'Campos'],[fmt(somaCampo(l,'area'),1)+' ha','Área'],[prod.length?fmt(media(prod),1):'—','Produt. média (sc/ha)'],[l.filter(a=>a.status==='Concluído').length,'Concluídos']]; }
+  if(k==='placa'){ const h = todayISO();
+    return [[l.length,'Placas'],[l.filter(a=>!a.campos?.validade || a.campos.validade>=h).length,'Ativas'],[l.filter(a=>a.campos?.validade && a.campos.validade>=h && a.campos.validade<=addDias(h,30)).length,'Vencem em 30 dias'],[l.filter(a=>a.campos?.conservacao==='Ruim').length,'Em estado ruim']]; }
+  if(k==='dia') return [[l.length,'Dias de campo'],[fmtInt(somaCampo(l,'participantes')),'Participantes'],['R$ '+fmtInt(somaCampo(l,'investimento')),'Investimento'],[l.filter(a=>a.status==='Concluído').length,'Realizados']];
+  return [[l.length,'Treinamentos'],[fmtInt(somaCampo(l,'participantes')),'Participantes'],[fmt(somaCampo(l,'carga'),0)+' h','Carga horária'],[l.filter(a=>a.campos?.certificado==='Sim').length,'Com certificado']];
+}
+function renderListaTipo(tab){
+  const k = TAB2TIPO[tab], t = TIPOS[k];
+  const el = document.getElementById('view-'+tab);
+  const base = acoesDaSafra().filter(a=>a.tipo===k);
+  const F = STATE.listaFiltro[k] = STATE.listaFiltro[k] || { q:'', st:'', meus:false };
+  el.innerHTML = `
+    <div class="detail-header"><div class="grow">
+      <h1 style="margin-bottom:2px;">${t.ic} ${t.nome}</h1>
+      <div class="campo-sub">Safra ${esc(STATE.safraAtual)}, da mais recente para a mais antiga.${somenteLeitura()?'':' Toque em "+" para lançar.'}</div>
+    </div></div>
+    <div class="stat-row">${statsTipo(k, base).map(([v,l])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('')}</div>
+    <div class="hstack" style="gap:8px;margin-bottom:10px;">
+      ${somenteLeitura() ? '' : `<button class="btn btn-sm btn-primary grow" id="ltNovo">➕ Nova ação</button>`}
+      <button class="btn btn-sm grow" id="ltXlsx">📊 Excel</button>
+      <button class="btn btn-sm grow" id="ltPdf">📄 PDF</button>
+    </div>
+    <div class="searchbar"><span>🔎</span><input type="text" id="ltBusca" placeholder="Buscar cliente, município, tema, consultor..." value="${esc(F.q)}"></div>
+    <div class="chip-scroll" style="margin-bottom:10px;">
+      <button type="button" class="chip-opt ${!F.st&&!F.meus?'sel':''}" data-ltst="">Todas</button>
+      ${STATUS_ACAO.map(s=>`<button type="button" class="chip-opt ${F.st===s?'sel':''}" data-ltst="${s}">${s}</button>`).join('')}
+      <button type="button" class="chip-opt ${F.meus?'sel':''}" data-ltmeus="1">Minhas</button>
+    </div>
+    <div id="ltLista"></div>`;
+  const desenhar = ()=>{
+    const q = F.q.trim().toLowerCase();
+    const lista = base.filter(a=>(!F.st || a.status===F.st) && (!F.meus || ehDono(a)) && (!q || textoBusca(a).includes(q))).sort(ordemData);
+    const box = document.getElementById('ltLista');
+    box.innerHTML = lista.length ? lista.map(acaoCardHTML).join('') : `<div class="empty-state"><div class="big">${t.ic}</div>${base.length?'Nenhuma ação encontrada.':'Nenhuma ação lançada nesta safra.'}</div>`;
+    ligarCards(box);
+    return lista;
+  };
+  let lista = desenhar();
+  document.getElementById('ltBusca').addEventListener('input', e=>{ F.q = e.target.value; lista = desenhar(); });
+  el.querySelectorAll('[data-ltst]').forEach(b=>b.addEventListener('click', ()=>{ F.st = b.dataset.ltst; F.meus = false; renderListaTipo(tab); }));
+  el.querySelector('[data-ltmeus]').addEventListener('click', ()=>{ F.meus = !F.meus; F.st=''; renderListaTipo(tab); });
+  const nv = document.getElementById('ltNovo'); if(nv) nv.addEventListener('click', ()=>abrirFormAcao(k));
+  document.getElementById('ltXlsx').addEventListener('click', ()=>exportarExcelAcoes(lista, t.nome));
+  document.getElementById('ltPdf').addEventListener('click', ()=>exportarPDFAcoes(lista, `${t.nome} · Safra ${STATE.safraAtual}`, false));
+}
+
+/* ---------------------------------------------------------------
+   8) AÇÃO — ABRIR / DETALHE
+------------------------------------------------------------------*/
+function irPara(tab){ STATE.telaAtual = tab; if(TAB2TIPO[tab]) STATE.origemLista = tab; renderAll(); window.scrollTo(0,0); }
+function abrirAcao(id){ STATE.acaoAbertaId = id; STATE.telaAtual = 'acao'; renderAll(); window.scrollTo(0,0); }
+function voltarLista(){ irPara(STATE.origemLista || 'dashboard'); }
+function renderAcaoDetalhe(){
+  const el = document.getElementById('view-acao');
+  const a = STATE.acoes.find(x=>x.id===STATE.acaoAbertaId);
+  if(!a){ el.innerHTML = `<div class="empty-state"><div class="big">🔍</div>Esta ação não existe mais.<br><button class="btn btn-sm" style="margin-top:10px;" id="adVoltar0">← Voltar</button></div>`; document.getElementById('adVoltar0').addEventListener('click', voltarLista); return; }
+  const t = tipoDe(a), st = a.status||'Planejado';
+  const item = (f, v)=>{ const s = valorCampo(f, v); return s ? `<div class="dado"><span class="dado-ic" style="background:${t.cor}">${f.ic}</span><div><small>${esc(f.l)}</small><b>${esc(s)}</b></div></div>` : ''; };
+  const temGps = a.lat!=null && a.lng!=null && !isNaN(a.lat);
+  el.innerHTML = `
+    <div class="detail-header">
+      <button class="btn btn-sm" id="adVoltar">←</button>
+      <div class="grow"><div class="campo-sub" style="color:${t.cor};font-weight:700;">${t.ic} ${t.um}</div><h1>${esc(tituloAcao(a))}</h1></div>
+      <span class="badge ${STATUS_CLS[st]||''}">${esc(st)}</span>
+    </div>
+    <div class="aviso-pend" data-campo="${esc(a.id)}">${htmlAvisoPendentes(a.id)}</div>
+    ${htmlPermissaoCampo(a)}
+    <div class="hstack" style="gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+      ${podeAlterarForm(a) ? `<button class="btn btn-sm btn-primary grow" id="adEditar">✏️ ${podeEditar(a)?'Editar':'Propor alteração'}</button>` : ''}
+      <button class="btn btn-sm btn-yellow grow" id="adFicha">📄 Ficha PDF</button>
+      ${(a.fotos||[]).length ? `<button class="btn btn-sm grow" id="adZip">🗜️ Baixar fotos</button>` : ''}
+    </div>
+    <div class="card">
+      <div class="dados-grid">
+        ${COMUNS.filter(f=>f.k!=='obs' && f.k!=='status').map(f=>item(f, a[f.k])).join('')}
+        ${t.f.map(f=>item(f, (a.campos||{})[f.k])).join('')}
+        ${item({ l:'Consultor', ic:'🧑‍💼' }, a.consultor)}
+        ${item({ l:'Safra', ic:'🗓️' }, a.safra)}
+      </div>
+      ${temGps ? `<div class="map-pin-box" style="margin-top:10px;">📍 ${fmt(Number(a.lat),5)}, ${fmt(Number(a.lng),5)}<a class="btn btn-sm" style="margin-left:auto;" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${Number(a.lat)},${Number(a.lng)}">Abrir no mapa</a></div>` : ''}
+      ${a.obs ? `<div style="margin-top:10px;font-size:14px;white-space:pre-wrap;"><b>📝 Observações:</b> ${esc(a.obs)}</div>` : ''}
+    </div>
+    <div class="section-title">📷 Fotos (${(a.fotos||[]).length})</div>
+    ${(a.fotos||[]).length ? `<div class="foto-grid">${a.fotos.map((f,i)=>`<button type="button" class="foto-tile" data-foto="${i}"><img alt="Foto ${i+1}" src="${esc(f.thumb||'')}"></button>`).join('')}</div><div class="field-hint">Toque numa foto para ver em tamanho grande e baixar.</div>`
+      : `<div class="field-hint">Nenhuma foto nesta ação.</div>`}
+    <div class="footer-note">Lançado por ${esc(a.consultor||'—')} em ${fmtDataHora(a.criadoEm)}${a.updatedAt && a.updatedAt!==a.criadoEm ? ` · atualizado em ${fmtDataHora(a.updatedAt)}` : ''}</div>
+    ${podeEditar(a) ? `<button class="btn btn-danger btn-block" id="adExcluir" style="margin-top:6px;">🗑️ Excluir esta ação</button>` : ''}`;
+  document.getElementById('adVoltar').addEventListener('click', voltarLista);
+  const ed = document.getElementById('adEditar'); if(ed) ed.addEventListener('click', ()=>abrirFormAcao(a.tipo, a));
+  document.getElementById('adFicha').addEventListener('click', ()=>fichaPDF(a));
+  const zp = document.getElementById('adZip'); if(zp) zp.addEventListener('click', ()=>baixarFotosZip(a.fotos.map((f,i)=>({ ...f, a, i })), `fotos_${nomeArquivo(tituloAcao(a))}.zip`));
+  el.querySelectorAll('[data-foto]').forEach(b=>b.addEventListener('click', ()=>abrirFoto(a, +b.dataset.foto)));
+  const ex = document.getElementById('adExcluir'); if(ex) ex.addEventListener('click', ()=>excluirAcao(a));
+  atualizarAvisosPendentes();
+}
+function nomeFoto(a, i){ return `${nomeArquivo(`${tipoDe(a).um} ${a.data||''} ${a.municipio||''} ${tituloAcao(a)}`)}_${i+1}.jpg`; }
+async function abrirFoto(a, i){
+  const f = a.fotos[i];
+  openModal(`<h3>📷 ${esc(tituloAcao(a))} · foto ${i+1} de ${a.fotos.length}</h3>
+    <div class="foto-grande"><img id="fgImg" alt="" src="${esc(f.thumb||'')}"></div>
+    <div class="field-hint" id="fgSt">Carregando a foto em tamanho cheio...</div>
+    <div class="hstack" style="gap:8px;margin-top:10px;">
+      ${i>0?'<button class="btn btn-sm" id="fgAnt">←</button>':''}
+      <button class="btn btn-primary grow" id="fgBaixar" disabled>⬇️ Baixar foto</button>
+      ${i<a.fotos.length-1?'<button class="btn btn-sm" id="fgProx">→</button>':''}
+    </div>
+    <button class="btn btn-block" style="margin-top:8px;" id="fgFechar">Fechar</button>`, { wide:true });
+  document.getElementById('fgFechar').addEventListener('click', closeModal);
+  const an = document.getElementById('fgAnt'); if(an) an.addEventListener('click', ()=>abrirFoto(a, i-1));
+  const px = document.getElementById('fgProx'); if(px) px.addEventListener('click', ()=>abrirFoto(a, i+1));
+  const b64 = await buscarFotoBase64(f);
+  const img = document.getElementById('fgImg'); if(!img) return;
+  const st = document.getElementById('fgSt');
+  if(b64){ img.src = b64; st.textContent = ''; } else st.textContent = navigator.onLine ? 'Foto em tamanho cheio indisponível — mostrando a miniatura.' : '📴 Sem sinal — mostrando a miniatura.';
+  const bt = document.getElementById('fgBaixar'); bt.disabled = false;
+  bt.addEventListener('click', ()=>baixarArquivo(b64 || f.thumb, nomeFoto(a, i)));
+}
+async function excluirAcao(a){
+  if(!podeEditar(a)){ toast("Só quem lançou pode excluir."); return; }
+  const ok = await pedirSenha("Excluir ação", `Excluir <b>${esc(tituloAcao(a))}</b> com todas as fotos? Não tem como desfazer.`, "Excluir");
+  if(!ok) return;
+  if(!STATE.db){ STATE.acoes = STATE.acoes.filter(x=>x.id!==a.id); }
+  else {
+    gravarSemEsperar(STATE.db.collection(FIRESTORE_COLLECTION).doc(a.id).delete());
+    (a.fotos||[]).forEach(f=>{ if(f.id) gravarSemEsperar(STATE.db.collection(FOTOS_COLLECTION).doc(f.id).delete()); });
+  }
+  toast("Ação excluída");
+  voltarLista();
+}
+
+/* ---------------------------------------------------------------
+   9) FORMULÁRIO — nova ação / editar / propor alteração
+------------------------------------------------------------------*/
+function campoForm(f, v, pre){
+  const id = pre + f.k, val = v ?? '';
+  let inp;
+  if(f.t==='select') inp = `<select id="${id}"><option value=""></option>${f.o.map(o=>`<option ${String(val)===o?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
+  else if(f.t==='area') inp = `<textarea id="${id}">${esc(val)}</textarea>`;
+  else inp = `<input id="${id}" type="${f.t==='number'?'text':(f.t||'text')}" ${f.t==='number'?'inputmode="decimal"':''} value="${esc(f.t==='number' && typeof val==='number' ? String(val).replace('.',',') : val)}">`;
+  return `<div class="field ${f.w?'span2':''}"><label for="${id}"><span class="lbl-ic">${f.ic}</span>${esc(f.l)}${f.req?' *':''}</label>${inp}</div>`;
+}
+function abrirFormAcao(tipo, acao){
+  if(bloqueadoLeitura('lançar ações')) return;
+  const t = TIPOS[tipo] || TIPOS.campo;
+  const a = acao || { tipo, data: todayISO(), status:'Planejado', uf:'MS', campos:{}, fotos:[] };
+  STATE.form = { tipo, id: acao ? acao.id : null, fotos: (a.fotos||[]).slice(), novas: [], lat: a.lat ?? null, lng: a.lng ?? null };
+  STATE.telaAtual = 'form'; STATE.formPronto = false;
+  renderAll(); window.scrollTo(0,0);
+}
+function renderForm(){
+  const el = document.getElementById('view-form');
+  if(STATE.formPronto) return; // não redesenha enquanto a pessoa digita
+  const F = STATE.form; if(!F){ irPara('dashboard'); return; }
+  const t = TIPOS[F.tipo], a = F.id ? (STATE.acoes.find(x=>x.id===F.id) || {}) : { data: todayISO(), status:'Planejado', uf:'MS', campos:{} };
+  const proposta = F.id && !podeEditar(a);
+  el.innerHTML = `
+    <div class="detail-header">
+      <button class="btn btn-sm" id="fmVoltar">←</button>
+      <div class="grow"><div class="campo-sub" style="color:${t.cor};font-weight:700;">${t.ic} ${t.um}</div><h1>${F.id ? (proposta?'Propor alteração':'Editar ação') : 'Nova ação'}</h1></div>
+    </div>
+    ${proposta ? `<div class="field-hint" style="margin-bottom:10px;">✏️ Ação lançada por <b>${esc(a.consultor)}</b>. O que você mudar vai como pedido e só vale depois que ${esc(a.consultor)} aceitar (chega no 🔔).</div>` : ''}
+    ${F.id ? '' : `<div class="chip-scroll" style="margin-bottom:12px;">${Object.entries(TIPOS).map(([k,x])=>`<button type="button" class="chip-opt ${k===F.tipo?'sel':''}" data-fmtipo="${k}">${x.ic} ${x.um}</button>`).join('')}</div>`}
+    <div class="card"><div class="section-title" style="margin-top:0;">Dados gerais</div>
+      <div class="grid2">${COMUNS.map(f=>campoForm(f, a[f.k], 'fc_')).join('')}</div>
+      <div class="map-pin-box" id="fmGpsBox">📍 <span class="grow" id="fmGpsTxt">${F.lat!=null ? `${fmt(Number(F.lat),5)}, ${fmt(Number(F.lng),5)}` : 'Localização não marcada'}</span>
+        <button type="button" class="btn btn-sm" id="fmGps">Usar minha localização</button>
+        ${F.lat!=null ? '<button type="button" class="btn btn-sm btn-ghost" id="fmGpsLimpar">Limpar</button>' : ''}</div>
+    </div>
+    <div class="card" style="margin-top:12px;"><div class="section-title" style="margin-top:0;">${t.ic} ${t.um}</div>
+      <div class="grid2">${t.f.map(f=>campoForm(f, (a.campos||{})[f.k], 'fe_')).join('')}</div>
+    </div>
+    <div class="card" style="margin-top:12px;"><div class="section-title" style="margin-top:0;">📷 Fotos</div>
+      <label class="foto-vazia foto-add">📷 Tirar ou escolher fotos<input type="file" id="fmFotos" accept="image/*" multiple hidden></label>
+      <div class="foto-grid" id="fmThumbs" style="margin-top:10px;"></div>
+    </div>
+    <div class="field-hint" id="fmErro" style="color:var(--danger);margin-top:10px;"></div>
+    <button class="btn btn-primary btn-block" id="fmSalvar" style="margin-top:10px;">${proposta?'📨 Enviar alteração':'✅ Salvar ação'}</button>
+    <button class="btn btn-block" id="fmCancelar" style="margin-top:8px;">Cancelar</button>`;
+  STATE.formPronto = true;
+  desenharThumbsForm();
+  const sair = ()=>{ STATE.formPronto = false; F.novas.forEach(n=>URL.revokeObjectURL(n.url)); STATE.form = null; if(F.id){ STATE.telaAtual='acao'; renderAll(); } else voltarLista(); };
+  document.getElementById('fmVoltar').addEventListener('click', sair);
+  document.getElementById('fmCancelar').addEventListener('click', sair);
+  el.querySelectorAll('[data-fmtipo]').forEach(b=>b.addEventListener('click', ()=>{ F.tipo = b.dataset.fmtipo; STATE.formPronto = false; renderForm(); }));
+  document.getElementById('fmFotos').addEventListener('change', e=>{ for(const f of e.target.files) F.novas.push({ file:f, url:URL.createObjectURL(f) }); e.target.value=''; desenharThumbsForm(); });
+  document.getElementById('fmGps').addEventListener('click', ()=>{
+    if(!navigator.geolocation){ toast("Este aparelho não fornece a localização"); return; }
+    document.getElementById('fmGpsTxt').textContent = 'Buscando o GPS...';
+    navigator.geolocation.getCurrentPosition(p=>{ F.lat = +p.coords.latitude.toFixed(6); F.lng = +p.coords.longitude.toFixed(6);
+      document.getElementById('fmGpsTxt').textContent = `${fmt(F.lat,5)}, ${fmt(F.lng,5)} (±${Math.round(p.coords.accuracy)} m)`; toast('Localização marcada ✓'); },
+      err=>{ document.getElementById('fmGpsTxt').textContent = 'Não foi possível pegar o GPS'; toast(err.code===1 ? 'Permita o acesso à localização nas configurações do navegador' : 'GPS indisponível agora — tente ao ar livre'); },
+      { enableHighAccuracy:true, timeout:20000, maximumAge:0 });
+  });
+  const lp = document.getElementById('fmGpsLimpar'); if(lp) lp.addEventListener('click', ()=>{ F.lat = null; F.lng = null; document.getElementById('fmGpsTxt').textContent = 'Localização não marcada'; lp.remove(); });
+  document.getElementById('fmSalvar').addEventListener('click', salvarFormAcao);
+}
+function desenharThumbsForm(){
+  const F = STATE.form, box = document.getElementById('fmThumbs'); if(!F || !box) return;
+  box.innerHTML = F.fotos.map((f,i)=>`<div class="foto-tile"><img alt="" src="${esc(f.thumb||'')}"><button type="button" class="foto-x" data-rmf="${i}" aria-label="Remover foto">×</button></div>`).join('')
+    + F.novas.map((n,i)=>`<div class="foto-tile"><img alt="" src="${n.url}"><button type="button" class="foto-x" data-rmn="${i}" aria-label="Remover foto">×</button></div>`).join('');
+  box.querySelectorAll('[data-rmf]').forEach(b=>b.addEventListener('click', ()=>{ F.fotos.splice(+b.dataset.rmf,1); desenharThumbsForm(); }));
+  box.querySelectorAll('[data-rmn]').forEach(b=>b.addEventListener('click', ()=>{ URL.revokeObjectURL(F.novas[+b.dataset.rmn].url); F.novas.splice(+b.dataset.rmn,1); desenharThumbsForm(); }));
+}
+async function salvarFotoAcao(base64, acaoId){
+  if(!STATE.db) return { base64 };
+  const doc = STATE.db.collection(FOTOS_COLLECTION).doc();
+  STATE.fotoCache[doc.id] = base64;
+  gravarSemEsperar(doc.set({ base64, acaoId, consultor: STATE.consultor||null, criadoEm: new Date().toISOString() }));
+  return { id: doc.id };
+}
+async function salvarFormAcao(){
+  const F = STATE.form, t = TIPOS[F.tipo];
+  const v = id=>{ const e = document.getElementById(id); return e ? e.value.trim() : ''; };
+  const erro = document.getElementById('fmErro'); erro.textContent = '';
+  if(!v('fc_data') || !v('fc_municipio')){ erro.textContent = 'Preencha a data e o município.'; return; }
+  const btn = document.getElementById('fmSalvar'); btn.disabled = true;
+  try{
+    const atual = F.id ? STATE.acoes.find(x=>x.id===F.id) : null;
+    const id = F.id || (STATE.db ? STATE.db.collection(FIRESTORE_COLLECTION).doc().id : uid());
+    const fotos = F.fotos.slice();
+    for(let i=0;i<F.novas.length;i++){
+      btn.textContent = `Preparando foto ${i+1} de ${F.novas.length}...`;
+      const grande = await comprimirImagem(F.novas[i].file, 1400, 0.72);
+      const thumb = await comprimirImagem(F.novas[i].file, 320, 0.6);
+      fotos.push(Object.assign({ thumb }, await salvarFotoAcao(grande, id)));
+    }
+    const dados = { tipo:F.tipo, campos:{}, fotos, lat:F.lat, lng:F.lng };
+    COMUNS.forEach(f=>{ dados[f.k] = v('fc_'+f.k); });
+    t.f.forEach(f=>{ const x = v('fe_'+f.k); dados.campos[f.k] = f.t==='number' ? (x==='' ? null : (isNaN(num(x)) ? x : num(x))) : x; });
+    const agora = new Date().toISOString();
+    if(atual){
+      if(!podeEditar(atual)){
+        if(!podePropor(atual)){ toast("👁️ Seu acesso é somente visualizar."); btn.disabled=false; return; }
+        const ok = await solicitarAlteracao(atual, dados);
+        if(!ok){ btn.disabled = false; btn.textContent = '📨 Enviar alteração'; return; }
+      } else {
+        dados.updatedAt = agora;
+        if(!STATE.db){ Object.assign(atual, dados); }
+        else gravarSemEsperar(STATE.db.collection(FIRESTORE_COLLECTION).doc(id).update(semUndefined(dados)));
+        toast('Ação salva ✓');
+      }
+    } else {
+      Object.assign(dados, { consultor:STATE.consultor, safra:STATE.safraAtual, criadoEm:agora, updatedAt:agora });
+      if(!STATE.db) STATE.acoes.push({ id, ...dados });
+      else gravarSemEsperar(STATE.db.collection(FIRESTORE_COLLECTION).doc(id).set(semUndefined(dados)));
+      toast(navigator.onLine ? 'Ação lançada ✓' : '📴 Ação salva no celular — sobe quando a internet voltar');
+    }
+    F.novas.forEach(n=>URL.revokeObjectURL(n.url));
+    STATE.form = null; STATE.formPronto = false;
+    if(!STATE.origemLista || STATE.origemLista==='dashboard') STATE.origemLista = t.tab;
+    abrirAcao(id);
+  }catch(e){
+    console.error(e);
+    erro.textContent = 'Não foi possível salvar: ' + (e.message||e) + '. Tente novamente.';
+    btn.disabled = false; btn.textContent = '✅ Salvar ação';
+  }
+}
+
+/* ---------------------------------------------------------------
+   10) GALERIA DE IMAGENS
+------------------------------------------------------------------*/
+function renderGaleria(){
+  const el = document.getElementById('view-galeria');
+  const G = STATE.galFiltro;
+  el.innerHTML = `
+    <div class="detail-header"><div class="grow">
+      <h1 style="margin-bottom:2px;">🖼️ Galeria</h1>
+      <div class="campo-sub">Fotos das ações da safra ${esc(STATE.safraAtual)}. Toque numa foto para ver e baixar, ou marque várias e baixe juntas.</div>
+    </div></div>
+    <div class="filters">
+      <select id="glTipo"><option value="">Todos os tipos</option>${Object.entries(TIPOS).map(([k,t])=>`<option value="${k}" ${G.tipo===k?'selected':''}>${t.ic} ${t.nome}</option>`).join('')}</select>
+      <input type="date" id="glDe" value="${esc(G.de)}" title="De">
+      <input type="date" id="glAte" value="${esc(G.ate)}" title="Até">
+    </div>
+    <div class="searchbar"><span>🔎</span><input type="text" id="glBusca" placeholder="Buscar..." value="${esc(G.q)}"></div>
+    <div class="hstack" style="gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+      <button class="btn btn-sm btn-primary grow" id="glSel">⬇️ Marcadas (<span id="glN">${STATE.galSel.size}</span>)</button>
+      <button class="btn btn-sm grow" id="glTodas">🗜️ Todas (ZIP)</button>
+      <button class="btn btn-sm" id="glLimpar">Limpar</button>
+    </div>
+    <div id="glGrade"></div>`;
+  const fotosF = ()=>{
+    const q = G.q.trim().toLowerCase(), out = [];
+    acoesDaSafra().filter(a=>(!G.tipo || a.tipo===G.tipo) && (!G.de || (a.data||'')>=G.de) && (!G.ate || (a.data||'')<=G.ate) && (!q || textoBusca(a).includes(q)))
+      .sort(ordemData).forEach(a=>(a.fotos||[]).forEach((f,i)=>out.push({ ...f, a, i, chave:`${a.id}#${i}` })));
+    return out;
+  };
+  const desenhar = ()=>{
+    const fs = fotosF(), box = document.getElementById('glGrade');
+    box.innerHTML = fs.length ? `<div class="foto-grid gal">${fs.map(f=>`<div class="foto-tile">
+        <img alt="" loading="lazy" src="${esc(f.thumb||'')}" data-gab="${esc(f.a.id)}" data-gi="${f.i}">
+        <label class="foto-chk"><input type="checkbox" data-gsel="${esc(f.chave)}" ${STATE.galSel.has(f.chave)?'checked':''}></label>
+        <div class="foto-cap">${tipoDe(f.a).ic} ${fmtDate(f.a.data)}<br>${esc(f.a.municipio||'')}</div></div>`).join('')}</div>`
+      : `<div class="empty-state"><div class="big">🖼️</div>Nenhuma foto com esses filtros.</div>`;
+    box.querySelectorAll('[data-gab]').forEach(i=>i.addEventListener('click', ()=>{ const a = STATE.acoes.find(x=>x.id===i.dataset.gab); if(a) abrirFoto(a, +i.dataset.gi); }));
+    box.querySelectorAll('[data-gsel]').forEach(c=>c.addEventListener('change', ()=>{ c.checked ? STATE.galSel.add(c.dataset.gsel) : STATE.galSel.delete(c.dataset.gsel); document.getElementById('glN').textContent = STATE.galSel.size; }));
+  };
+  desenhar();
+  const liga = (id, k, ev)=>document.getElementById(id).addEventListener(ev||'change', e=>{ G[k] = e.target.value; desenhar(); });
+  liga('glTipo','tipo'); liga('glDe','de'); liga('glAte','ate'); liga('glBusca','q','input');
+  document.getElementById('glSel').addEventListener('click', ()=>baixarFotosZip(fotosF().filter(f=>STATE.galSel.has(f.chave)), `fotos_marcadas_${todayISO()}.zip`));
+  document.getElementById('glTodas').addEventListener('click', ()=>baixarFotosZip(fotosF(), `galeria_agrigon_${todayISO()}.zip`));
+  document.getElementById('glLimpar').addEventListener('click', ()=>{ STATE.galSel.clear(); desenhar(); document.getElementById('glN').textContent = 0; });
+}
+const ZIP_SRC = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+function carregarScript(src){
+  STATE.scripts = STATE.scripts || {};
+  return STATE.scripts[src] = STATE.scripts[src] || new Promise((ok, falha)=>{ const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = ()=>{ delete STATE.scripts[src]; falha(new Error('Sem internet para carregar a biblioteca')); }; document.head.appendChild(s); });
+}
+async function baixarFotosZip(lista, nome){
+  if(!lista.length){ toast("Nenhuma foto marcada"); return; }
+  try{
+    toastFixo(`🗜️ Montando ZIP com ${lista.length} foto(s)...`);
+    await carregarScript(ZIP_SRC);
+    const z = new JSZip(), usados = new Set();
+    for(const f of lista){
+      const b64 = (await buscarFotoBase64(f)) || f.thumb;
+      if(!b64) continue;
+      let n = nomeFoto(f.a, f.i); while(usados.has(n)) n = n.replace(/\.jpg$/, '_b.jpg'); usados.add(n);
+      z.file(n, b64.split(',')[1], { base64:true });
+    }
+    baixarArquivo(await z.generateAsync({ type:'blob' }), nome);
+    toast("ZIP pronto ✓");
+  }catch(e){ console.error(e); toast("Erro ao montar o ZIP: " + (e.message||e)); }
+}
+
+/* ---------------------------------------------------------------
+   11) RELATÓRIOS — filtros, tabela, Excel e PDF
+------------------------------------------------------------------*/
+function filtrarRelatorio(){
+  const R = STATE.relFiltro, q = R.q.trim().toLowerCase();
+  return STATE.acoes.filter(a=>(R.safra==='*' || (a.safra||SAFRA_PADRAO)===(R.safra||STATE.safraAtual)) && (!R.tipo || a.tipo===R.tipo)
+    && (!R.de || (a.data||'')>=R.de) && (!R.ate || (a.data||'')<=R.ate) && (!R.mun || a.municipio===R.mun)
+    && (!R.cons || mesmoConsultor(a.consultor, R.cons)) && (!R.st || a.status===R.st) && (!q || textoBusca(a).includes(q)))
+    .sort((a,b)=>String(a.data||'').localeCompare(String(b.data||'')));
+}
+function textoFiltros(){
+  const R = STATE.relFiltro, p = [];
+  p.push(R.safra==='*' ? 'Todas as safras' : `Safra ${R.safra||STATE.safraAtual}`);
+  if(R.tipo) p.push(TIPOS[R.tipo].nome);
+  if(R.de || R.ate) p.push(`Período ${R.de?fmtDate(R.de):'início'} a ${R.ate?fmtDate(R.ate):'hoje'}`);
+  if(R.mun) p.push(R.mun); if(R.cons) p.push(`Consultor ${R.cons}`); if(R.st) p.push(R.st); if(R.q) p.push(`"${R.q}"`);
+  return p.join(' · ');
+}
+function renderRelatorios(){
+  const el = document.getElementById('view-relatorios');
+  const R = STATE.relFiltro;
+  const muns = Array.from(new Set(STATE.acoes.map(a=>a.municipio).filter(Boolean))).sort((a,b)=>a.localeCompare(b,'pt-BR'));
+  const cons = Array.from(new Set(STATE.acoes.map(a=>a.consultor).filter(Boolean))).sort((a,b)=>a.localeCompare(b,'pt-BR'));
+  el.innerHTML = `
+    <div class="detail-header"><div class="grow">
+      <h1 style="margin-bottom:2px;">📈 Relatórios</h1>
+      <div class="campo-sub">Filtre as ações e baixe o resultado em Excel ou PDF.</div>
+    </div></div>
+    <div class="filters">
+      <select id="rlSafra"><option value="">Safra ${esc(STATE.safraAtual)}</option><option value="*" ${R.safra==='*'?'selected':''}>Todas as safras</option>${listaSafras().filter(s=>s!==STATE.safraAtual).map(s=>`<option ${R.safra===s?'selected':''}>${s}</option>`).join('')}</select>
+      <select id="rlTipo"><option value="">Todos os tipos</option>${Object.entries(TIPOS).map(([k,t])=>`<option value="${k}" ${R.tipo===k?'selected':''}>${t.ic} ${t.nome}</option>`).join('')}</select>
+      <select id="rlSt"><option value="">Todos os status</option>${STATUS_ACAO.map(s=>`<option ${R.st===s?'selected':''}>${s}</option>`).join('')}</select>
+      <select id="rlMun"><option value="">Todos os municípios</option>${muns.map(m=>`<option ${R.mun===m?'selected':''}>${esc(m)}</option>`).join('')}</select>
+      <select id="rlCons"><option value="">Todos os consultores</option>${cons.map(m=>`<option ${R.cons===m?'selected':''}>${esc(m)}</option>`).join('')}</select>
+      <input type="date" id="rlDe" value="${esc(R.de)}" title="De">
+      <input type="date" id="rlAte" value="${esc(R.ate)}" title="Até">
+    </div>
+    <div class="searchbar"><span>🔎</span><input type="text" id="rlQ" placeholder="Texto livre..." value="${esc(R.q)}"></div>
+    <div class="hstack" style="gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+      <button class="btn btn-primary grow" id="rlXlsx">📊 Baixar Excel</button>
+      <button class="btn btn-yellow grow" id="rlPdf">📄 Baixar PDF</button>
+      <label class="hstack" style="font-size:13px;gap:6px;"><input type="checkbox" id="rlFotos" ${R.fotos?'checked':''}> Fotos no PDF</label>
+    </div>
+    <div id="rlRes"></div>`;
+  const desenhar = ()=>{
+    const l = filtrarRelatorio(), box = document.getElementById('rlRes');
+    box.innerHTML = `
+      <div class="stat-row">${Object.entries(TIPOS).map(([k,t])=>`<div class="stat"><b style="color:${t.cor}">${l.filter(a=>a.tipo===k).length}</b><span>${t.nome}</span></div>`).join('')}</div>
+      <div class="field-hint" style="margin:-6px 0 8px;">${l.length} ação(ões) · ${fmtInt(somaCampo(l,'participantes'))} participantes · ${l.reduce((s,a)=>s+(a.fotos||[]).length,0)} fotos</div>
+      ${l.length ? `<div class="card" style="padding:4px 8px;"><div class="table-scroll"><table class="data-table"><thead><tr><th>Tipo</th><th>Data</th><th>Município</th><th>Cliente / propriedade</th><th>Consultor</th><th>Status</th><th>Destaques</th></tr></thead><tbody>
+        ${l.map(a=>`<tr data-abrir="${esc(a.id)}" style="cursor:pointer;"><td style="color:${tipoDe(a).cor};font-weight:700;">${tipoDe(a).ic} ${tipoDe(a).um}</td><td>${fmtDate(a.data)}</td><td>${esc(a.municipio||'')}${a.uf?'/'+esc(a.uf):''}</td><td>${esc(a.cliente||'')}</td><td>${esc(a.consultor||'')}</td><td>${esc(a.status||'')}</td><td style="white-space:normal;min-width:220px;">${esc(destaques(a))}</td></tr>`).join('')}
+      </tbody></table></div></div>` : `<div class="empty-state"><div class="big">📈</div>Nenhuma ação com esses filtros.</div>`}`;
+    box.querySelectorAll('[data-abrir]').forEach(r=>r.addEventListener('click', ()=>{ STATE.origemLista = 'relatorios'; abrirAcao(r.dataset.abrir); }));
+  };
+  desenhar();
+  [['rlSafra','safra'],['rlTipo','tipo'],['rlSt','st'],['rlMun','mun'],['rlCons','cons'],['rlDe','de'],['rlAte','ate']].forEach(([id,k])=>document.getElementById(id).addEventListener('change', e=>{ R[k] = e.target.value; desenhar(); }));
+  document.getElementById('rlQ').addEventListener('input', e=>{ R.q = e.target.value; desenhar(); });
+  document.getElementById('rlFotos').addEventListener('change', e=>{ R.fotos = e.target.checked; });
+  document.getElementById('rlXlsx').addEventListener('click', ()=>exportarExcelAcoes(filtrarRelatorio(), 'relatorio'));
+  document.getElementById('rlPdf').addEventListener('click', ()=>exportarPDFAcoes(filtrarRelatorio(), textoFiltros(), R.fotos));
+}
+
+/* ---- Excel: Resumo + Todas as ações + uma aba por tipo ---- */
+function exportarExcelAcoes(lista, nome){
+  if(!lista.length){ toast("Nenhuma ação para exportar"); return; }
+  if(typeof XLSX==='undefined'){ toast("📴 A biblioteca do Excel não carregou — abra o app com internet uma vez"); return; }
+  const wb = XLSX.utils.book_new();
+  const add = (rows, aba)=>{ const ws = XLSX.utils.json_to_sheet(rows); const ks = Object.keys(rows[0]||{});
+    ws['!cols'] = ks.map(c=>({ wch: Math.min(45, Math.max(c.length, ...rows.map(r=>String(r[c]??'').length)) + 2) }));
+    XLSX.utils.book_append_sheet(wb, ws, aba.slice(0,31)); };
+  const res = Object.entries(TIPOS).map(([k,t])=>{ const l = lista.filter(a=>a.tipo===k);
+    return { 'Tipo de ação':t.nome, 'Quantidade':l.length, 'Concluídas':l.filter(a=>a.status==='Concluído').length, 'Participantes':somaCampo(l,'participantes'), 'Fotos':l.reduce((s,a)=>s+(a.fotos||[]).length,0) }; });
+  res.push({ 'Tipo de ação':'TOTAL', 'Quantidade':lista.length, 'Concluídas':lista.filter(a=>a.status==='Concluído').length, 'Participantes':somaCampo(lista,'participantes'), 'Fotos':lista.reduce((s,a)=>s+(a.fotos||[]).length,0) });
+  add(res, 'Resumo');
+  add(lista.map(a=>({ 'Tipo':tipoDe(a).um, 'Safra':a.safra||'', 'Data':fmtDate(a.data), 'Status':a.status||'', 'Município':a.municipio||'', 'UF':a.uf||'', 'Cliente / propriedade':a.cliente||'', 'Responsável':a.responsavel||'', 'Consultor':a.consultor||'', 'Destaques':destaques(a), 'Fotos':(a.fotos||[]).length })), 'Todas as ações');
+  Object.entries(TIPOS).forEach(([k,t])=>{ const l = lista.filter(a=>a.tipo===k); if(!l.length) return;
+    add(l.map(a=>{ const o = { 'Safra':a.safra||'', 'Data':fmtDate(a.data), 'Status':a.status||'', 'Município':a.municipio||'', 'UF':a.uf||'', 'Cliente / propriedade':a.cliente||'', 'Responsável':a.responsavel||'', 'Consultor':a.consultor||'' };
+      t.f.forEach(f=>{ const v = (a.campos||{})[f.k]; o[f.l] = f.t==='date' ? fmtDate(v) : f.t==='number' ? (isNaN(num(v)) ? '' : num(v)) : (v??''); });
+      o['Latitude'] = a.lat ?? ''; o['Longitude'] = a.lng ?? ''; o['Observações'] = a.obs||''; o['Fotos'] = (a.fotos||[]).length; return o; }), t.nome); });
+  XLSX.writeFile(wb, `agrigon_${nomeArquivo(nome)}_${todayISO()}.xlsx`);
+  toast("Excel gerado ✓");
+}
+
+/* ---- PDF: cabeçalho azul com o logo em todas as páginas ---- */
+function novoPDF(orient){
+  if(!window.jspdf){ toast("📴 A biblioteca do PDF não carregou — abra o app com internet uma vez"); return null; }
+  return new window.jspdf.jsPDF({ orientation:orient||'landscape', unit:'pt', format:'a4' });
+}
+async function fotosNoPDF(doc, lista, y){
+  const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), M = 30;
+  const cols = W > 700 ? 4 : 2, gap = 12, w = (W - 2*M - gap*(cols-1)) / cols, h = w * .75;
+  let c = 0, x = M;
+  for(const f of lista){
+    const b64 = (await buscarFotoBase64(f)) || f.thumb;
+    if(y + h + 18 > H - 20){ doc.addPage(); y = Y0; }
+    if(b64){ try{ const p = doc.getImageProperties(b64); const r = Math.min(w/p.width, h/p.height); doc.addImage(b64, 'JPEG', x, y, p.width*r, p.height*r); }catch(e){ console.warn(e); } }
+    doc.setFontSize(7.5); doc.setTextColor(60,60,60); doc.text(doc.splitTextToSize(f.cap||'', w)[0]||'', x, y + h + 10);
+    c++; if(c % cols === 0){ x = M; y += h + 22; } else x += w + gap;
+  }
+}
+async function exportarPDFAcoes(lista, subtitulo, comFotos){
+  if(!lista.length){ toast("Nenhuma ação para exportar"); return; }
+  const doc = novoPDF('landscape'); if(!doc) return;
+  toastFixo("📄 Gerando PDF...");
+  const M = 30;
+  doc.setFont(undefined,'bold'); doc.setFontSize(15); doc.setTextColor(15,42,74);
+  doc.text('Relatório de ações de difusão', M, Y0);
+  doc.setFont(undefined,'normal'); doc.setFontSize(9); doc.setTextColor(80,80,80);
+  doc.text(subtitulo||'', M, Y0+14);
+  doc.text(Object.values(TIPOS).map(t=>`${t.nome}: ${lista.filter(a=>tipoDe(a)===t).length}`).join('     ') + `     Total: ${lista.length}     Participantes: ${fmtInt(somaCampo(lista,'participantes'))}`, M, Y0+28);
+  doc.autoTable({ startY: Y0+38, margin:{ left:M, right:M, top:MARGEM_PDF.top, bottom:MARGEM_PDF.bottom },
+    head:[['Tipo','Data','Município','Cliente / propriedade','Consultor','Status','Destaques']],
+    body: lista.map(a=>[tipoDe(a).um, fmtDate(a.data), (a.municipio||'')+(a.uf?'/'+a.uf:''), a.cliente||'', a.consultor||'', a.status||'', destaques(a)]),
+    styles:{ fontSize:8, cellPadding:4 }, headStyles:{ fillColor:[15,42,74] }, alternateRowStyles:{ fillColor:[242,246,252] }, columnStyles:{ 6:{ cellWidth:260 } } });
+  if(comFotos){
+    const fs = []; lista.forEach(a=>(a.fotos||[]).slice(0,2).forEach((f,i)=>fs.push({ ...f, cap:`${tipoDe(a).um} · ${fmtDate(a.data)} · ${a.municipio||''} · ${tituloAcao(a)}` })));
+    if(fs.length){ doc.addPage(); doc.setFont(undefined,'bold'); doc.setFontSize(13); doc.setTextColor(15,42,74); doc.text('Registro fotográfico', M, Y0); doc.setFont(undefined,'normal'); await fotosNoPDF(doc, fs.slice(0,60), Y0+12); }
+  }
+  rodapePDF(doc);
+  doc.save(`agrigon_relatorio_${todayISO()}.pdf`);
+  toast("PDF gerado ✓");
+}
+async function fichaPDF(a){
+  const doc = novoPDF('portrait'); if(!doc) return;
+  toastFixo("📄 Gerando ficha...");
+  const t = tipoDe(a), M = 36;
+  doc.setFont(undefined,'bold'); doc.setFontSize(15); doc.setTextColor(15,42,74);
+  doc.text(doc.splitTextToSize(`${t.um}: ${tituloAcao(a)}`, 520), M, Y0);
+  doc.setFont(undefined,'normal'); doc.setFontSize(9.5); doc.setTextColor(80,80,80);
+  doc.text(`${fmtDate(a.data)} · ${a.municipio||''}${a.uf?'/'+a.uf:''} · ${a.status||''} · Safra ${a.safra||''}`, M, Y0+16);
+  const linhas = COMUNS.filter(f=>f.k!=='obs').map(f=>[f.l, valorCampo(f, a[f.k])]).concat(t.f.map(f=>[f.l, valorCampo(f, (a.campos||{})[f.k])]));
+  linhas.push(['Consultor', a.consultor||'']);
+  if(a.lat!=null) linhas.push(['Localização', `${a.lat}, ${a.lng}`]);
+  if(a.obs) linhas.push(['Observações', a.obs]);
+  doc.autoTable({ startY:Y0+28, margin:{ left:M, right:M, top:MARGEM_PDF.top, bottom:MARGEM_PDF.bottom }, theme:'grid',
+    body: linhas.filter(l=>l[1]!==''), styles:{ fontSize:10, cellPadding:5 }, columnStyles:{ 0:{ fontStyle:'bold', cellWidth:150, fillColor:[238,244,252], textColor:[15,42,74] } } });
+  if((a.fotos||[]).length){
+    let y = doc.lastAutoTable.finalY + 24;
+    if(y > 700){ doc.addPage(); y = Y0; }
+    doc.setFont(undefined,'bold'); doc.setFontSize(12); doc.setTextColor(15,42,74); doc.text('Fotos', M, y); doc.setFont(undefined,'normal');
+    await fotosNoPDF(doc, a.fotos.map((f,i)=>({ ...f, cap:`Foto ${i+1}` })), y+10);
+  }
+  rodapePDF(doc);
+  doc.save(`ficha_${nomeArquivo(tituloAcao(a))}_${a.data||todayISO()}.pdf`);
+  toast("Ficha gerada ✓");
+}
+
+/* ---------------------------------------------------------------
+   16) MODAL GENÉRICO
+------------------------------------------------------------------*/
+function openModal(html, opts){
+  opts = opts || {};
+  document.getElementById('modalRoot').innerHTML = `<div class="modal-backdrop ${opts.full?'full':''}" id="modalBackdrop"><div class="modal ${opts.wide?'wide':''} ${opts.full?'full':''}">${html}</div></div>`;
+  document.getElementById('modalBackdrop').addEventListener('click', e=>{
+    if(e.target.id==='modalBackdrop') closeModal();
+  });
+}
+function closeModal(){ document.getElementById('modalRoot').innerHTML = ""; }
+
+/* ---------------------------------------------------------------
+   17) INICIALIZAÇÃO
+------------------------------------------------------------------*/
+initGate();
+
+</script>
+</body>
+</html>
