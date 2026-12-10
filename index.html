@@ -1984,14 +1984,12 @@ function renderDashboard(){
       <div class="card" style="padding:4px 14px;">${avisos.slice(0,8).map(v=>`
         <div class="aviso-row" data-abrir="${esc(v.a.id)}"><span class="aviso-ic" style="background:${tipoDe(v.a).cor}">${tipoDe(v.a).ic}</span>
           <div class="grow"><b style="${v.grave?'color:var(--danger);':''}">${esc(v.txt)}</b><div class="campo-sub">${esc(tituloAcao(v.a))} · ${esc(v.a.municipio||'')}</div></div></div>`).join('')}</div>` : ''}
-    ${comGps.length ? `<div class="section-title">🗺️ Mapa das ações (${comGps.length})</div><div class="card" style="padding:6px;"><div id="mapaAcoes"></div></div>` : ''}
     ${base.length ? '' : `<div class="empty-state"><div class="big">🌾</div>Nenhuma ação lançada nesta safra.${somenteLeitura()?'':' Toque em "+" para lançar a primeira.'}</div>`}
     <div class="footer-note">Agrigon · Safra ${esc(STATE.safraAtual)}</div>`;
   const dbk = document.getElementById('dashBackup'); if(dbk) dbk.addEventListener('click', abrirBackup);
   el.querySelectorAll('[data-irtab]').forEach(b=>b.addEventListener('click', ()=>irPara(b.dataset.irtab)));
   el.querySelectorAll('[data-abrir]').forEach(c=>c.addEventListener('click', ()=>abrirAcao(c.dataset.abrir)));
   ligarCards(el);
-  if(comGps.length) desenharMapa(comGps);
 }
 function tplGraficoMeses(base){
   const meses = []; const d = new Date();
