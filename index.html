@@ -420,6 +420,14 @@ details.cat-det>summary{cursor:pointer;font-size:13px;font-weight:700;color:var(
 .escolha-tipo{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
 .escolha-tipo button{min-height:104px;border-radius:14px;border:0;color:#fff;font-weight:700;font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;}
 .escolha-tipo button span{font-size:30px;}
+.var-lista{display:flex;flex-direction:column;gap:6px;}
+.var-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;position:relative;}
+.var-item b{flex:1;font-size:14px;}
+.var-n{width:26px;height:26px;border-radius:50%;background:var(--green-light);color:var(--green-dark);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex:none;}
+.var-x{position:static !important;flex:none;}
+.var-click{width:100%;text-align:left;cursor:pointer;font:inherit;color:inherit;}
+.var-click:hover{border-color:var(--green);}
+.auto-val{min-height:44px;display:flex;align-items:center;padding:0 12px;border-radius:10px;background:var(--green-light);color:var(--green-dark);font-weight:800;font-size:16px;}
 
 </style>
 </head>
@@ -481,6 +489,7 @@ details.cat-det>summary{cursor:pointer;font-size:13px;font-weight:700;color:var(
     <div id="view-ferramentas" hidden></div>
     <div id="view-acao" hidden></div>
     <div id="view-form" hidden></div>
+    <div id="view-variedade" hidden></div>
   </main>
 
   <div class="fab-wrap">
@@ -662,6 +671,7 @@ function initFirestore(){
   }
   subscribeAcoes();
   subscribeSolicitacoes();
+  subscribeCatVariedades();
 }
 function setOnline(v){
   STATE.online = v;
@@ -1498,7 +1508,7 @@ function abrirEscolhaTipo(){
 /* ---------------------------------------------------------------
    6) RENDER — DESPACHANTE PRINCIPAL
 ------------------------------------------------------------------*/
-const VIEWS = ["dashboard","campos","placas","dias","treinamentos","ferramentas","acao","form"];
+const VIEWS = ["dashboard","campos","placas","dias","treinamentos","ferramentas","acao","form","variedade"];
 function renderAll(){
   if(document.getElementById('app').hidden) return;
   const tela = STATE.telaAtual;
@@ -1506,11 +1516,11 @@ function renderAll(){
     const el = document.getElementById('view-'+v);
     if(!el) return;
     el.hidden = v !== tela;
-    if(el.hidden){ el.innerHTML = ""; if(v==='form') STATE.formPronto = false; }
+    if(el.hidden){ el.innerHTML = ""; if(v==='form') STATE.formPronto = false; if(v==='variedade') STATE.varPronta = false; }
   });
   if(tela!=='dashboard' && STATE.mapa){ try{ STATE.mapa.remove(); }catch(e){} STATE.mapa = null; }
   document.getElementById('fabNovo').hidden = somenteLeitura() || !(tela==="dashboard" || TAB2TIPO[tela]);
-  const tabAtiva = (tela==="acao"||tela==="form") ? STATE.origemLista : tela;
+  const tabAtiva = (tela==="acao"||tela==="form"||tela==="variedade") ? STATE.origemLista : tela;
   document.querySelectorAll('#mainTabs .tab').forEach(b=>b.classList.toggle('active', b.dataset.maintab===tabAtiva));
   if(tela==="dashboard") renderDashboard();
   else if(TAB2TIPO[tela]) renderListaTipo(tela);
@@ -1519,6 +1529,7 @@ function renderAll(){
   else if(tela==="ferramentas"){ const el = document.getElementById('view-ferramentas'); if(!el.innerHTML) renderFerramentas(); }
   else if(tela==="acao") renderAcaoDetalhe();
   else if(tela==="form") renderForm();
+  else if(tela==="variedade") renderVariedade();
 }
 function abrirSeletorSafra(){
   openModal(`
@@ -1831,9 +1842,7 @@ const Y0 = CABECALHO_PDF_ALTURA + 26; // primeira linha de texto abaixo do cabe�
 const TIPOS = {
   campo:{ nome:'Campos de difusão', um:'Campo de difusão', ic:'🌱', tab:'campos', cor:'#1F6FD1', f:[
     { k:'cultura', l:'Cultura', ic:'🌾', t:'select', o:['Soja','Milho','Algodão','Trigo','Feijão','Sorgo','Café','Cana','Pastagem','Outra'] },
-    { k:'produto', l:'Produto / variedade', ic:'🧪' },
     { k:'area', l:'Área (ha)', ic:'📐', t:'number' },
-    { k:'plantio', l:'Data de plantio', ic:'📅', t:'date' },
     { k:'colheita', l:'Data de colheita', ic:'🚜', t:'date' },
     { k:'produtividade', l:'Produtividade (sc/ha)', ic:'📊', t:'number' },
     { k:'testemunha', l:'Testemunha (sc/ha)', ic:'🎯', t:'number' } ]},
@@ -1874,14 +1883,31 @@ const COMUNS = [
   { k:'responsavel', l:'Responsável', ic:'👤' },
   { k:'obs', l:'Observações', ic:'📝', t:'area', w:1 }
 ];
+// Dados gerais próprios do Campo de difusão (no lugar dos dados gerais comuns).
+// emCampos:1 = fica guardado dentro de "campos" (dados específicos do tipo).
+TIPOS.campo.gerais = [
+  { k:'data', l:'Data de plantio', ic:'📅', t:'date', req:1 },
+  { k:'fazenda', l:'Nome da fazenda', ic:'🏡', req:1 },
+  { k:'municipio', l:'Cidade', ic:'📍', req:1 },
+  { k:'cliente', l:'Nome do produtor', ic:'👨‍🌾' },
+  { k:'adubacao', l:'Adubação feita', ic:'🧪', ph:'Ex.: 300 kg/ha de 04-30-10', emCampos:1 },
+  { k:'linhas', l:'Nº de linhas plantadas', ic:'🔢', t:'number', emCampos:1 },
+  { k:'espacamento', l:'Distância entre linhas (cm)', ic:'↔️', t:'number', emCampos:1 },
+  { k:'populacao', l:'População (plantas/ha)', ic:'🌱', t:'number', emCampos:1 },
+  { k:'obs', l:'Observações', ic:'📝', t:'area', w:1 }
+];
+function geraisDe(tipo){ return (TIPOS[tipo]||TIPOS.campo).gerais || COMUNS; }
+function valorDe(a, f){ return f.emCampos ? (a.campos||{})[f.k] : a[f.k]; }
+// todos os campos de um tipo (dados gerais sem observações + específicos), para detalhe, ficha e Excel
+function camposDoTipo(tipo){ return geraisDe(tipo).filter(f=>f.k!=='obs' && f.k!=='status').concat((TIPOS[tipo]||TIPOS.campo).f.map(f=>({ ...f, emCampos:1 }))); }
 // rótulos usados no histórico de alterações (🔔)
-Object.assign(ROTULOS_DADOS, { campos:'Dados', tipo:'Tipo', data:'Data', status:'Status', municipio:'Município', uf:'UF', cliente:'Cliente / propriedade', responsavel:'Responsável', obs:'Observações', fotos:'Fotos' });
-Object.values(TIPOS).forEach(t=>t.f.forEach(f=>{ ROTULOS_DADOS[f.k] = f.l; }));
+Object.assign(ROTULOS_DADOS, { variedades:'Variedades', fazenda:'Nome da fazenda', campos:'Dados', tipo:'Tipo', data:'Data', status:'Status', municipio:'Município', uf:'UF', cliente:'Cliente / propriedade', responsavel:'Responsável', obs:'Observações', fotos:'Fotos' });
+Object.values(TIPOS).forEach(t=>t.f.concat(t.gerais||[]).forEach(f=>{ if(!ROTULOS_DADOS[f.k] || f.emCampos) ROTULOS_DADOS[f.k] = f.l; }));
 
 function tipoDe(a){ return TIPOS[a && a.tipo] || TIPOS.campo; }
 function tituloAcao(a){
   const c = a.campos||{};
-  return a.cliente || c.tema || (c.rodovia ? c.rodovia + (c.km ? ' km '+c.km : '') : '') || c.produto || tipoDe(a).um;
+  return (a.tipo==='campo' && a.fazenda) || a.cliente || c.tema || (c.rodovia ? c.rodovia + (c.km ? ' km '+c.km : '') : '') || c.produto || tipoDe(a).um;
 }
 function daSafra(a){ return (a.safra || SAFRA_PADRAO) === STATE.safraAtual; }
 function acoesDaSafra(){ return STATE.acoes.filter(daSafra); }
@@ -1893,10 +1919,12 @@ function valorCampo(f, v){
   return String(v);
 }
 function destaques(a){
-  return tipoDe(a).f.filter(f=>valorCampo(f, (a.campos||{})[f.k])).map(f=>`${f.l}: ${valorCampo(f, a.campos[f.k])}`).join('; ');
+  const fs = geraisDe(a.tipo).filter(f=>f.emCampos).concat(tipoDe(a).f);
+  const vs = (a.variedades||[]).length ? [`Variedades: ${a.variedades.map(v=>v.nome).join(', ')}`] : [];
+  return vs.concat(fs.filter(f=>valorCampo(f, (a.campos||{})[f.k])).map(f=>`${f.l}: ${valorCampo(f, a.campos[f.k])}`)).join('; ');
 }
 function somaCampo(lista, k){ return lista.reduce((s,a)=>s + (num((a.campos||{})[k])||0), 0); }
-function textoBusca(a){ return [a.cliente,a.municipio,a.uf,a.responsavel,a.consultor,a.obs,tipoDe(a).um,...Object.values(a.campos||{})].join(' ').toLowerCase(); }
+function textoBusca(a){ return [a.fazenda,...(a.variedades||[]).map(v=>v.nome),a.cliente,a.municipio,a.uf,a.responsavel,a.consultor,a.obs,tipoDe(a).um,...Object.values(a.campos||{})].join(' ').toLowerCase(); }
 function nomeArquivo(t){ return semAcento(String(t||'arquivo')).replace(/[^\w .-]+/g,'').replace(/\s+/g,'_').slice(0,70) || 'arquivo'; }
 function baixarArquivo(blobOuUrl, nome){
   const a = document.createElement('a');
@@ -1989,7 +2017,22 @@ function desenharMapa(lista){
    7b) LISTA DE UM TIPO (Campos, Placas, Dias de campo, Treinamentos)
 ------------------------------------------------------------------*/
 function acaoCardHTML(a){
-  const t = tipoDe(a), st = a.status || 'Planejado', foto = (a.fotos||[])[0];
+  if(a.tipo==='campo'){
+    const foto = (a.fotos||[])[0], nv = (a.variedades||[]).length;
+    const pend = (STATE.solicPendentes||[]).some(s=>s.status==='pendente' && s.campoId===a.id);
+    return `
+    <div class="campo-card acao-card" data-id="${esc(a.id)}" style="border-left:5px solid ${TIPOS.campo.cor};">
+      <div class="campo-top">
+        <div class="grow">
+          <div class="campo-material" style="font-size:18px;">${esc(tituloAcao(a))}</div>
+          <div class="campo-sub">📍 ${esc(a.municipio||'—')}${a.uf?'/'+esc(a.uf):''} · 📅 Plantio ${fmtDate(a.data)}</div>
+        </div>
+        ${foto && foto.thumb ? `<img class="acao-thumb" alt="" src="${esc(foto.thumb)}">` : ''}
+      </div>
+      <div class="campo-meta"><span>🌱 ${nv ? nv+' variedade(s)' : 'Sem variedades ainda'}</span>${pend ? '<span class="badge badge-dev">🔔 Alteração pendente</span>' : ''}</div>
+    </div>`;
+  }
+  const t = tipoDe(a), st = a.status || '', foto = (a.fotos||[])[0];
   const pend = (STATE.solicPendentes||[]).some(s=>s.status==='pendente' && s.campoId===a.id);
   return `
     <div class="campo-card acao-card" data-id="${esc(a.id)}" style="border-left:5px solid ${t.cor};">
@@ -2002,7 +2045,7 @@ function acaoCardHTML(a){
         ${foto && foto.thumb ? `<img class="acao-thumb" alt="" src="${esc(foto.thumb)}">` : ''}
       </div>
       <div class="campo-meta">
-        <span class="badge ${STATUS_CLS[st]||'badge-implantacao'}">${esc(st)}</span>
+        ${st ? `<span class="badge ${STATUS_CLS[st]||'badge-implantacao'}">${esc(st)}</span>` : ''}
         ${pend ? '<span class="badge badge-dev">🔔 Alteração pendente</span>' : ''}
         <span>👤 ${esc(a.consultor||'—')}</span>
         ${t.f.slice(0,3).map(f=>{ const v = valorCampo(f,(a.campos||{})[f.k]); return v ? `<span>${f.ic} ${esc(v)}</span>` : ''; }).join('')}
@@ -2013,7 +2056,7 @@ function acaoCardHTML(a){
 function ligarCards(raiz){ raiz.querySelectorAll('.acao-card').forEach(c=>c.addEventListener('click', ()=>abrirAcao(c.dataset.id))); }
 function statsTipo(k, l){
   if(k==='campo'){ const prod = l.map(a=>num(a.campos?.produtividade)).filter(v=>!isNaN(v));
-    return [[l.length,'Campos'],[fmt(somaCampo(l,'area'),1)+' ha','Área'],[prod.length?fmt(media(prod),1):'—','Produt. média (sc/ha)'],[l.filter(a=>a.status==='Concluído').length,'Concluídos']]; }
+    return [[l.length,'Campos'],[fmt(somaCampo(l,'area'),1)+' ha','Área'],[prod.length?fmt(media(prod),1):'—','Produt. média (sc/ha)'],[new Set(l.map(a=>(a.cliente||'').trim().toLowerCase()).filter(Boolean)).size,'Produtores']]; }
   if(k==='placa'){ const h = todayISO();
     return [[l.length,'Placas'],[l.filter(a=>!a.campos?.validade || a.campos.validade>=h).length,'Ativas'],[l.filter(a=>a.campos?.validade && a.campos.validade>=h && a.campos.validade<=addDias(h,30)).length,'Vencem em 30 dias'],[l.filter(a=>a.campos?.conservacao==='Ruim').length,'Em estado ruim']]; }
   if(k==='dia') return [[l.length,'Dias de campo'],[fmtInt(somaCampo(l,'participantes')),'Participantes'],['R$ '+fmtInt(somaCampo(l,'investimento')),'Investimento'],[l.filter(a=>a.status==='Concluído').length,'Realizados']];
@@ -2035,16 +2078,16 @@ function renderListaTipo(tab){
       <button class="btn btn-sm grow" id="ltXlsx">📊 Excel</button>
       <button class="btn btn-sm grow" id="ltPdf">📄 PDF</button>
     </div>
-    <div class="searchbar"><span>🔎</span><input type="text" id="ltBusca" placeholder="Buscar cliente, município, tema, consultor..." value="${esc(F.q)}"></div>
-    <div class="chip-scroll" style="margin-bottom:10px;">
+    <div class="searchbar"><span>🔎</span><input type="text" id="ltBusca" placeholder="${k==='campo' ? 'Buscar fazenda, cidade, produtor, variedade...' : 'Buscar cliente, município, tema, consultor...'}" value="${esc(F.q)}"></div>
+    ${k==='campo' ? '' : `<div class="chip-scroll" style="margin-bottom:10px;">
       <button type="button" class="chip-opt ${!F.st&&!F.meus?'sel':''}" data-ltst="">Todas</button>
       ${STATUS_ACAO.map(s=>`<button type="button" class="chip-opt ${F.st===s?'sel':''}" data-ltst="${s}">${s}</button>`).join('')}
       <button type="button" class="chip-opt ${F.meus?'sel':''}" data-ltmeus="1">Minhas</button>
-    </div>
+    </div>`}
     <div id="ltLista"></div>`;
   const desenhar = ()=>{
     const q = F.q.trim().toLowerCase();
-    const lista = base.filter(a=>(!F.st || a.status===F.st) && (!F.meus || ehDono(a)) && (!q || textoBusca(a).includes(q))).sort(ordemData);
+    const lista = base.filter(a=>(k==='campo' || !F.st || a.status===F.st) && (!F.meus || ehDono(a)) && (!q || textoBusca(a).includes(q))).sort(ordemData);
     const box = document.getElementById('ltLista');
     box.innerHTML = lista.length ? lista.map(acaoCardHTML).join('') : `<div class="empty-state"><div class="big">${t.ic}</div>${base.length?'Nenhuma ação encontrada.':'Nenhuma ação lançada nesta safra.'}</div>`;
     ligarCards(box);
@@ -2053,7 +2096,7 @@ function renderListaTipo(tab){
   let lista = desenhar();
   document.getElementById('ltBusca').addEventListener('input', e=>{ F.q = e.target.value; lista = desenhar(); });
   el.querySelectorAll('[data-ltst]').forEach(b=>b.addEventListener('click', ()=>{ F.st = b.dataset.ltst; F.meus = false; renderListaTipo(tab); }));
-  el.querySelector('[data-ltmeus]').addEventListener('click', ()=>{ F.meus = !F.meus; F.st=''; renderListaTipo(tab); });
+  const btMeus = el.querySelector('[data-ltmeus]'); if(btMeus) btMeus.addEventListener('click', ()=>{ F.meus = !F.meus; F.st=''; renderListaTipo(tab); });
   const nv = document.getElementById('ltNovo'); if(nv) nv.addEventListener('click', ()=>abrirFormAcao(k));
   document.getElementById('ltXlsx').addEventListener('click', ()=>exportarExcelAcoes(lista, t.nome));
   document.getElementById('ltPdf').addEventListener('click', ()=>exportarPDFAcoes(lista, `${t.nome} · Safra ${STATE.safraAtual}`, false));
@@ -2069,14 +2112,14 @@ function renderAcaoDetalhe(){
   const el = document.getElementById('view-acao');
   const a = STATE.acoes.find(x=>x.id===STATE.acaoAbertaId);
   if(!a){ el.innerHTML = `<div class="empty-state"><div class="big">🔍</div>Esta ação não existe mais.<br><button class="btn btn-sm" style="margin-top:10px;" id="adVoltar0">← Voltar</button></div>`; document.getElementById('adVoltar0').addEventListener('click', voltarLista); return; }
-  const t = tipoDe(a), st = a.status||'Planejado';
+  const t = tipoDe(a), st = a.status||'';
   const item = (f, v)=>{ const s = valorCampo(f, v); return s ? `<div class="dado"><span class="dado-ic" style="background:${t.cor}">${f.ic}</span><div><small>${esc(f.l)}</small><b>${esc(s)}</b></div></div>` : ''; };
   const temGps = a.lat!=null && a.lng!=null && !isNaN(a.lat);
   el.innerHTML = `
     <div class="detail-header">
       <button class="btn btn-sm" id="adVoltar">←</button>
       <div class="grow"><div class="campo-sub" style="color:${t.cor};font-weight:700;">${t.ic} ${t.um}</div><h1>${esc(tituloAcao(a))}</h1></div>
-      <span class="badge ${STATUS_CLS[st]||''}">${esc(st)}</span>
+      ${st ? `<span class="badge ${STATUS_CLS[st]||''}">${esc(st)}</span>` : ''}
     </div>
     <div class="aviso-pend" data-campo="${esc(a.id)}">${htmlAvisoPendentes(a.id)}</div>
     ${htmlPermissaoCampo(a)}
@@ -2087,20 +2130,26 @@ function renderAcaoDetalhe(){
     </div>
     <div class="card">
       <div class="dados-grid">
-        ${COMUNS.filter(f=>f.k!=='obs' && f.k!=='status').map(f=>item(f, a[f.k])).join('')}
-        ${t.f.map(f=>item(f, (a.campos||{})[f.k])).join('')}
+        ${camposDoTipo(a.tipo).map(f=>item(f, valorDe(a, f))).join('')}
         ${item({ l:'Consultor', ic:'🧑‍💼' }, a.consultor)}
         ${item({ l:'Safra', ic:'🗓️' }, a.safra)}
       </div>
-      ${temGps ? `<div class="map-pin-box" style="margin-top:10px;">📍 ${fmt(Number(a.lat),5)}, ${fmt(Number(a.lng),5)}<a class="btn btn-sm" style="margin-left:auto;" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${Number(a.lat)},${Number(a.lng)}">Abrir no mapa</a></div>` : ''}
+      ${temGps ? `<div class="map-pin-box" style="margin-top:10px;">📍 Lat ${fmt(Number(a.lat),5)} · Long ${fmt(Number(a.lng),5)}<a class="btn btn-sm" style="margin-left:auto;" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${Number(a.lat)},${Number(a.lng)}">Abrir no mapa</a></div>` : ''}
       ${a.obs ? `<div style="margin-top:10px;font-size:14px;white-space:pre-wrap;"><b>📝 Observações:</b> ${esc(a.obs)}</div>` : ''}
     </div>
+    ${a.tipo==='campo' ? `<div class="section-title">🌱 Variedades plantadas (${(a.variedades||[]).length})</div>
+    <div class="card">
+      ${(a.variedades||[]).length ? `<div class="var-lista">${a.variedades.map((v,i)=>{ const r = calcColheita(v.colheita, a); return `<button type="button" class="var-item var-click" data-varabrir="${esc(v.id)}"><span class="var-n">${i+1}</span><b>${esc(v.nome)}</b>${isFinite(r.scHa) ? `<span class="badge badge-colheita">${fmt(r.scHa,1)} sc/ha</span>` : '<span class="field-hint" style="margin:0;">sem colheita</span>'}<span style="color:var(--ink-soft);">›</span></button>`; }).join('')}</div>` : `<div class="field-hint">Nenhuma variedade adicionada a este campo ainda.</div>`}
+      ${podeAlterarForm(a) ? `<button class="btn btn-primary btn-block" id="adVar" style="margin-top:10px;">➕ Adicionar variedades</button>` : ''}
+    </div>` : ''}
     <div class="section-title">📷 Fotos (${(a.fotos||[]).length})</div>
     ${(a.fotos||[]).length ? `<div class="foto-grid">${a.fotos.map((f,i)=>`<button type="button" class="foto-tile" data-foto="${i}"><img alt="Foto ${i+1}" src="${esc(f.thumb||'')}"></button>`).join('')}</div><div class="field-hint">Toque numa foto para ver em tamanho grande e baixar.</div>`
       : `<div class="field-hint">Nenhuma foto nesta ação.</div>`}
     <div class="footer-note">Lançado por ${esc(a.consultor||'—')} em ${fmtDataHora(a.criadoEm)}${a.updatedAt && a.updatedAt!==a.criadoEm ? ` · atualizado em ${fmtDataHora(a.updatedAt)}` : ''}</div>
     ${podeEditar(a) ? `<button class="btn btn-danger btn-block" id="adExcluir" style="margin-top:6px;">🗑️ Excluir esta ação</button>` : ''}`;
   document.getElementById('adVoltar').addEventListener('click', voltarLista);
+  const av = document.getElementById('adVar'); if(av) av.addEventListener('click', ()=>abrirAddVariedades(a));
+  el.querySelectorAll('[data-varabrir]').forEach(b=>b.addEventListener('click', ()=>abrirVariedade(a.id, b.dataset.varabrir)));
   const ed = document.getElementById('adEditar'); if(ed) ed.addEventListener('click', ()=>abrirFormAcao(a.tipo, a));
   document.getElementById('adFicha').addEventListener('click', ()=>fichaPDF(a));
   const zp = document.getElementById('adZip'); if(zp) zp.addEventListener('click', ()=>baixarFotosZip(a.fotos.map((f,i)=>({ ...f, a, i })), `fotos_${nomeArquivo(tituloAcao(a))}.zip`));
@@ -2151,7 +2200,7 @@ function campoForm(f, v, pre){
   let inp;
   if(f.t==='select') inp = `<select id="${id}"><option value=""></option>${f.o.map(o=>`<option ${String(val)===o?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
   else if(f.t==='area') inp = `<textarea id="${id}">${esc(val)}</textarea>`;
-  else inp = `<input id="${id}" type="${f.t==='number'?'text':(f.t||'text')}" ${f.t==='number'?'inputmode="decimal"':''} value="${esc(f.t==='number' && typeof val==='number' ? String(val).replace('.',',') : val)}">`;
+  else inp = `<input id="${id}" type="${f.t==='number'?'text':(f.t||'text')}" ${f.t==='number'?'inputmode="decimal"':''} value="${esc(f.t==='number' && typeof val==='number' ? String(val).replace('.',',') : val)}" placeholder="${esc(f.ph||'')}">`;
   return `<div class="field ${f.w?'span2':''}"><label for="${id}"><span class="lbl-ic">${f.ic}</span>${esc(f.l)}${f.req?' *':''}</label>${inp}</div>`;
 }
 function abrirFormAcao(tipo, acao){
@@ -2176,10 +2225,13 @@ function renderForm(){
     ${proposta ? `<div class="field-hint" style="margin-bottom:10px;">✏️ Ação lançada por <b>${esc(a.consultor)}</b>. O que você mudar vai como pedido e só vale depois que ${esc(a.consultor)} aceitar (chega no 🔔).</div>` : ''}
     ${F.id ? '' : `<div class="chip-scroll" style="margin-bottom:12px;">${Object.entries(TIPOS).map(([k,x])=>`<button type="button" class="chip-opt ${k===F.tipo?'sel':''}" data-fmtipo="${k}">${x.ic} ${x.um}</button>`).join('')}</div>`}
     <div class="card"><div class="section-title" style="margin-top:0;">Dados gerais</div>
-      <div class="grid2">${COMUNS.map(f=>campoForm(f, a[f.k], 'fc_')).join('')}</div>
-      <div class="map-pin-box" id="fmGpsBox">📍 <span class="grow" id="fmGpsTxt">${F.lat!=null ? `${fmt(Number(F.lat),5)}, ${fmt(Number(F.lng),5)}` : 'Localização não marcada'}</span>
-        <button type="button" class="btn btn-sm" id="fmGps">Usar minha localização</button>
-        ${F.lat!=null ? '<button type="button" class="btn btn-sm btn-ghost" id="fmGpsLimpar">Limpar</button>' : ''}</div>
+      <div class="grid2">${geraisDe(F.tipo).map(f=>campoForm(f, valorDe(a, f), 'fc_')).join('')}</div>
+      <div class="grid2" style="margin-top:12px;">
+        <div class="field"><label for="fmLat"><span class="lbl-ic">🧭</span>Latitude</label><input id="fmLat" inputmode="decimal" placeholder="Ex.: -22,22110" value="${F.lat!=null ? esc(String(F.lat).replace('.',',')) : ''}"></div>
+        <div class="field"><label for="fmLng"><span class="lbl-ic">🧭</span>Longitude</label><input id="fmLng" inputmode="decimal" placeholder="Ex.: -54,80560" value="${F.lng!=null ? esc(String(F.lng).replace('.',',')) : ''}"></div>
+      </div>
+      <button type="button" class="btn btn-sm btn-block" id="fmGps">📍 Preencher pelo GPS do celular</button>
+      <div class="field-hint" id="fmGpsTxt" style="margin-top:4px;">Digite as coordenadas ou use o GPS estando no campo.</div>
     </div>
     <div class="card" style="margin-top:12px;"><div class="section-title" style="margin-top:0;">${t.ic} ${t.um}</div>
       <div class="grid2">${t.f.map(f=>campoForm(f, (a.campos||{})[f.k], 'fe_')).join('')}</div>
@@ -2201,12 +2253,13 @@ function renderForm(){
   document.getElementById('fmGps').addEventListener('click', ()=>{
     if(!navigator.geolocation){ toast("Este aparelho não fornece a localização"); return; }
     document.getElementById('fmGpsTxt').textContent = 'Buscando o GPS...';
-    navigator.geolocation.getCurrentPosition(p=>{ F.lat = +p.coords.latitude.toFixed(6); F.lng = +p.coords.longitude.toFixed(6);
-      document.getElementById('fmGpsTxt').textContent = `${fmt(F.lat,5)}, ${fmt(F.lng,5)} (±${Math.round(p.coords.accuracy)} m)`; toast('Localização marcada ✓'); },
+    navigator.geolocation.getCurrentPosition(p=>{
+      document.getElementById('fmLat').value = p.coords.latitude.toFixed(6).replace('.',',');
+      document.getElementById('fmLng').value = p.coords.longitude.toFixed(6).replace('.',',');
+      document.getElementById('fmGpsTxt').textContent = `Localização do GPS (precisão de ±${Math.round(p.coords.accuracy)} m)`; toast('Localização marcada ✓'); },
       err=>{ document.getElementById('fmGpsTxt').textContent = 'Não foi possível pegar o GPS'; toast(err.code===1 ? 'Permita o acesso à localização nas configurações do navegador' : 'GPS indisponível agora — tente ao ar livre'); },
       { enableHighAccuracy:true, timeout:20000, maximumAge:0 });
   });
-  const lp = document.getElementById('fmGpsLimpar'); if(lp) lp.addEventListener('click', ()=>{ F.lat = null; F.lng = null; document.getElementById('fmGpsTxt').textContent = 'Localização não marcada'; lp.remove(); });
   document.getElementById('fmSalvar').addEventListener('click', salvarFormAcao);
 }
 function desenharThumbsForm(){
@@ -2227,7 +2280,9 @@ async function salvarFormAcao(){
   const F = STATE.form, t = TIPOS[F.tipo];
   const v = id=>{ const e = document.getElementById(id); return e ? e.value.trim() : ''; };
   const erro = document.getElementById('fmErro'); erro.textContent = '';
-  if(!v('fc_data') || !v('fc_municipio')){ erro.textContent = 'Preencha a data e o município.'; return; }
+  const faltando = geraisDe(F.tipo).filter(f=>f.req && !v('fc_'+f.k)).map(f=>f.l);
+  if(faltando.length){ erro.textContent = 'Preencha: ' + faltando.join(', ') + '.'; return; }
+  { const la = v('fmLat'), lo = v('fmLng'); if((la || lo) && !(num(la)>=-90 && num(la)<=90 && num(lo)>=-180 && num(lo)<=180)){ erro.textContent = 'Latitude ou longitude inválida. Use graus decimais, ex.: -22,22110 e -54,80560.'; return; } }
   const btn = document.getElementById('fmSalvar'); btn.disabled = true;
   try{
     const atual = F.id ? STATE.acoes.find(x=>x.id===F.id) : null;
@@ -2239,9 +2294,12 @@ async function salvarFormAcao(){
       const thumb = await comprimirImagem(F.novas[i].file, 320, 0.6);
       fotos.push(Object.assign({ thumb }, await salvarFotoAcao(grande, id)));
     }
-    const dados = { tipo:F.tipo, campos:{}, fotos, lat:F.lat, lng:F.lng };
-    COMUNS.forEach(f=>{ dados[f.k] = v('fc_'+f.k); });
-    t.f.forEach(f=>{ const x = v('fe_'+f.k); dados.campos[f.k] = f.t==='number' ? (x==='' ? null : (isNaN(num(x)) ? x : num(x))) : x; });
+    const latTxt = v('fmLat'), lngTxt = v('fmLng'), lat = num(latTxt), lng = num(lngTxt);
+    if((latTxt || lngTxt) && !(lat>=-90 && lat<=90 && lng>=-180 && lng<=180)){ erro.textContent = 'Latitude ou longitude inválida. Use graus decimais, ex.: -22,22110 e -54,80560.'; btn.disabled = false; btn.textContent = '✅ Salvar ação'; return; }
+    const dados = { tipo:F.tipo, campos:{}, fotos, lat: latTxt ? lat : null, lng: lngTxt ? lng : null };
+    const conv = (f, x)=> f.t==='number' ? (x==='' ? null : (isNaN(num(x)) ? x : num(x))) : x;
+    geraisDe(F.tipo).forEach(f=>{ const x = conv(f, v('fc_'+f.k)); if(f.emCampos) dados.campos[f.k] = x; else dados[f.k] = x; });
+    t.f.forEach(f=>{ dados.campos[f.k] = conv(f, v('fe_'+f.k)); });
     const agora = new Date().toISOString();
     if(atual){
       if(!podeEditar(atual)){
@@ -2413,11 +2471,21 @@ function exportarExcelAcoes(lista, nome){
     return { 'Tipo de ação':t.nome, 'Quantidade':l.length, 'Concluídas':l.filter(a=>a.status==='Concluído').length, 'Participantes':somaCampo(l,'participantes'), 'Fotos':l.reduce((s,a)=>s+(a.fotos||[]).length,0) }; });
   res.push({ 'Tipo de ação':'TOTAL', 'Quantidade':lista.length, 'Concluídas':lista.filter(a=>a.status==='Concluído').length, 'Participantes':somaCampo(lista,'participantes'), 'Fotos':lista.reduce((s,a)=>s+(a.fotos||[]).length,0) });
   add(res, 'Resumo');
-  add(lista.map(a=>({ 'Tipo':tipoDe(a).um, 'Safra':a.safra||'', 'Data':fmtDate(a.data), 'Status':a.status||'', 'Município':a.municipio||'', 'UF':a.uf||'', 'Cliente / propriedade':a.cliente||'', 'Responsável':a.responsavel||'', 'Consultor':a.consultor||'', 'Destaques':destaques(a), 'Fotos':(a.fotos||[]).length })), 'Todas as ações');
+  add(lista.map(a=>({ 'Tipo':tipoDe(a).um, 'Safra':a.safra||'', 'Data':fmtDate(a.data), 'Status':a.status||'', 'Município':a.municipio||'', 'UF':a.uf||'', 'Cliente / propriedade':a.fazenda||a.cliente||'', 'Responsável':a.responsavel||'', 'Consultor':a.consultor||'', 'Destaques':destaques(a), 'Fotos':(a.fotos||[]).length })), 'Todas as ações');
   Object.entries(TIPOS).forEach(([k,t])=>{ const l = lista.filter(a=>a.tipo===k); if(!l.length) return;
-    add(l.map(a=>{ const o = { 'Safra':a.safra||'', 'Data':fmtDate(a.data), 'Status':a.status||'', 'Município':a.municipio||'', 'UF':a.uf||'', 'Cliente / propriedade':a.cliente||'', 'Responsável':a.responsavel||'', 'Consultor':a.consultor||'' };
-      t.f.forEach(f=>{ const v = (a.campos||{})[f.k]; o[f.l] = f.t==='date' ? fmtDate(v) : f.t==='number' ? (isNaN(num(v)) ? '' : num(v)) : (v??''); });
+    add(l.map(a=>{ const o = { 'Safra':a.safra||'' };
+      camposDoTipo(k).forEach(f=>{ const v = valorDe(a, f); o[f.l] = f.t==='date' ? fmtDate(v) : f.t==='number' ? (v==null||v===''||isNaN(num(v)) ? '' : num(v)) : (v??''); });
+      if(k==='campo') o['Variedades'] = (a.variedades||[]).map(v=>v.nome).join(', ');
+      o['Consultor'] = a.consultor||'';
       o['Latitude'] = a.lat ?? ''; o['Longitude'] = a.lng ?? ''; o['Observações'] = a.obs||''; o['Fotos'] = (a.fotos||[]).length; return o; }), t.nome); });
+  const linhasVar = [];
+  lista.filter(a=>a.tipo==='campo').forEach(a=>(a.variedades||[]).forEach(v=>{ const c = v.colheita||{}, r = calcColheita(c, a), n=x=>isFinite(x)?+x.toFixed(4):'';
+    linhasVar.push({ 'Fazenda':tituloAcao(a), 'Cidade':a.municipio||'', 'Data de plantio':fmtDate(a.data), 'Produtor':a.cliente||'', 'Variedade':v.nome,
+      'PMS (g)':n(num(c.pms)), 'Stand final (pl/m)':n(num(c.stand)), 'Stand final (pl/ha)':n(r.standHa), 'Largura (m)':n(num(c.largura)), 'Distância (m)':n(num(c.distancia)),
+      'Área (ha)':n(r.area), 'Peso bruto (kg)':n(num(c.pesoBruto)), 'Peso por ha (kg/ha)':n(r.pesoHa), 'Umidade (%)':n(num(c.umidade)),
+      'Desconto':isFinite(num(c.desconto)) ? `${fmt(num(c.desconto),2)} ${c.descontoTipo==='kg'?'kg/ha':'%'}` : '', 'Desconto (kg/ha)':n(r.descKg),
+      'Peso líquido (kg/ha)':n(r.pesoLiq), 'Sacos por ha (sc/ha)':n(r.scHa) }); }));
+  if(linhasVar.length) add(linhasVar, 'Variedades');
   XLSX.writeFile(wb, `agrigon_${nomeArquivo(nome)}_${todayISO()}.xlsx`);
   toast("Excel gerado ✓");
 }
@@ -2451,7 +2519,7 @@ async function exportarPDFAcoes(lista, subtitulo, comFotos){
   doc.text(Object.values(TIPOS).map(t=>`${t.nome}: ${lista.filter(a=>tipoDe(a)===t).length}`).join('     ') + `     Total: ${lista.length}     Participantes: ${fmtInt(somaCampo(lista,'participantes'))}`, M, Y0+28);
   doc.autoTable({ startY: Y0+38, margin:{ left:M, right:M, top:MARGEM_PDF.top, bottom:MARGEM_PDF.bottom },
     head:[['Tipo','Data','Município','Cliente / propriedade','Consultor','Status','Destaques']],
-    body: lista.map(a=>[tipoDe(a).um, fmtDate(a.data), (a.municipio||'')+(a.uf?'/'+a.uf:''), a.cliente||'', a.consultor||'', a.status||'', destaques(a)]),
+    body: lista.map(a=>[tipoDe(a).um, fmtDate(a.data), (a.municipio||'')+(a.uf?'/'+a.uf:''), a.fazenda||a.cliente||'', a.consultor||'', a.status||'', destaques(a)]),
     styles:{ fontSize:8, cellPadding:4 }, headStyles:{ fillColor:[15,42,74] }, alternateRowStyles:{ fillColor:[242,246,252] }, columnStyles:{ 6:{ cellWidth:260 } } });
   if(comFotos){
     const fs = []; lista.forEach(a=>(a.fotos||[]).slice(0,2).forEach((f,i)=>fs.push({ ...f, cap:`${tipoDe(a).um} · ${fmtDate(a.data)} · ${a.municipio||''} · ${tituloAcao(a)}` })));
@@ -2468,13 +2536,21 @@ async function fichaPDF(a){
   doc.setFont(undefined,'bold'); doc.setFontSize(15); doc.setTextColor(15,42,74);
   doc.text(doc.splitTextToSize(`${t.um}: ${tituloAcao(a)}`, 520), M, Y0);
   doc.setFont(undefined,'normal'); doc.setFontSize(9.5); doc.setTextColor(80,80,80);
-  doc.text(`${fmtDate(a.data)} · ${a.municipio||''}${a.uf?'/'+a.uf:''} · ${a.status||''} · Safra ${a.safra||''}`, M, Y0+16);
-  const linhas = COMUNS.filter(f=>f.k!=='obs').map(f=>[f.l, valorCampo(f, a[f.k])]).concat(t.f.map(f=>[f.l, valorCampo(f, (a.campos||{})[f.k])]));
+  doc.text([fmtDate(a.data), (a.municipio||'')+(a.uf?'/'+a.uf:''), a.status||'', 'Safra '+(a.safra||'')].filter(Boolean).join(' · '), M, Y0+16);
+  const linhas = camposDoTipo(a.tipo).map(f=>[f.l, valorCampo(f, valorDe(a, f))]);
+  if(a.tipo==='campo') linhas.push(['Variedades', (a.variedades||[]).map(v=>{ const r = calcColheita(v.colheita, a); return v.nome + (isFinite(r.scHa) ? ` (${fmt(r.scHa,1)} sc/ha)` : ''); }).join(', ') || '—']);
   linhas.push(['Consultor', a.consultor||'']);
   if(a.lat!=null) linhas.push(['Localização', `${a.lat}, ${a.lng}`]);
   if(a.obs) linhas.push(['Observações', a.obs]);
   doc.autoTable({ startY:Y0+28, margin:{ left:M, right:M, top:MARGEM_PDF.top, bottom:MARGEM_PDF.bottom }, theme:'grid',
     body: linhas.filter(l=>l[1]!==''), styles:{ fontSize:10, cellPadding:5 }, columnStyles:{ 0:{ fontStyle:'bold', cellWidth:150, fillColor:[238,244,252], textColor:[15,42,74] } } });
+  if(a.tipo==='campo' && (a.variedades||[]).length){
+    doc.autoTable({ startY: doc.lastAutoTable.finalY + 16, margin:{ left:M, right:M, top:MARGEM_PDF.top, bottom:MARGEM_PDF.bottom },
+      head:[['Variedade','PMS (g)','Stand (pl/m)','Área (ha)','Peso bruto (kg)','kg/ha','Umid. (%)','Desc.','Líquido (kg/ha)','sc/ha']],
+      body: a.variedades.map(v=>{ const c = v.colheita||{}, r = calcColheita(c, a), f=(x,d)=>isFinite(x)?fmt(x,d):'';
+        return [v.nome, f(num(c.pms),1), f(num(c.stand),1), f(r.area,4), f(num(c.pesoBruto),1), f(r.pesoHa,0), f(num(c.umidade),1), isFinite(r.descKg)?fmt(r.descKg,0)+' kg':'', f(r.pesoLiq,0), f(r.scHa,1)]; }),
+      styles:{ fontSize:8, cellPadding:3 }, headStyles:{ fillColor:[15,42,74] }, columnStyles:{ 0:{ fontStyle:'bold' }, 9:{ fontStyle:'bold' } } });
+  }
   if((a.fotos||[]).length){
     let y = doc.lastAutoTable.finalY + 24;
     if(y > 700){ doc.addPage(); y = Y0; }
@@ -2484,6 +2560,219 @@ async function fichaPDF(a){
   rodapePDF(doc);
   doc.save(`ficha_${nomeArquivo(tituloAcao(a))}_${a.data||todayISO()}.pdf`);
   toast("Ficha gerada ✓");
+}
+
+
+/* ---------------------------------------------------------------
+   13) VARIEDADES DO CAMPO DE DIFUSÃO
+   Cada campo guarda a lista de variedades plantadas (a.variedades).
+   Todo nome novo entra no catálogo da equipe (config_agrigon/variedades),
+   para aparecer pronto na lista dos próximos campos.
+------------------------------------------------------------------*/
+const CAT_VAR_DOC = 'variedades';
+STATE.catVariedades = STATE.catVariedades || [];
+const normVar = t=>semAcento(String(t||'')).trim().replace(/\s+/g,' ').toLowerCase();
+function subscribeCatVariedades(){
+  if(!STATE.db) return;
+  STATE.db.collection(CATALOGO_COLLECTION).doc(CAT_VAR_DOC).onSnapshot(d=>{
+    const nomes = d.exists && Array.isArray(d.data().nomes) ? d.data().nomes : [];
+    STATE.catVariedades = nomes;
+  }, e=>console.warn('Catálogo de variedades:', e));
+}
+function adicionarAoCatalogo(nomes){
+  const novos = [];
+  nomes.forEach(n=>{ if(!STATE.catVariedades.concat(novos).some(x=>normVar(x)===normVar(n))) novos.push(n); });
+  if(!novos.length) return;
+  STATE.catVariedades = STATE.catVariedades.concat(novos);
+  if(STATE.db) gravarSemEsperar(STATE.db.collection(CATALOGO_COLLECTION).doc(CAT_VAR_DOC).set(
+    { nomes: firebase.firestore.FieldValue.arrayUnion(...novos), atualizadoEm: new Date().toISOString() }, { merge:true }));
+}
+function abrirAddVariedades(a){
+  if(!podeAlterarForm(a)){ toast("👁️ Seu acesso é somente visualizar."); return; }
+  const lista = (a.variedades||[]).map(v=>({ ...v }));
+  openModal(`
+    <h3>🌱 Variedades — ${esc(tituloAcao(a))}</h3>
+    <p class="field-hint" style="margin-bottom:8px;">Adicione uma por uma. Toque numa variedade já cadastrada ou digite uma nova — ela fica salva na lista para os próximos campos.</p>
+    <div class="hstack" style="gap:8px;margin-bottom:10px;">
+      <input id="vrNome" type="text" placeholder="Nome da variedade" autocomplete="off" style="flex:1;min-width:0;">
+      <button type="button" class="btn btn-primary" id="vrAdd" style="flex:none;">＋ Adicionar</button>
+    </div>
+    <div class="field-hint" style="font-weight:700;margin-bottom:4px;" id="vrCatTit"></div>
+    <div class="chip-select" id="vrCat" style="margin-bottom:12px;max-height:180px;overflow-y:auto;"></div>
+    <div class="section-title" style="margin-top:4px;">Neste campo (<span id="vrN">0</span>)</div>
+    <div id="vrLista" class="var-lista" style="margin-bottom:12px;"></div>
+    <button class="btn btn-primary btn-block" id="vrSalvar">✅ ${podeEditar(a) ? 'Salvar variedades' : 'Enviar alteração'}</button>
+    <button class="btn btn-block" style="margin-top:8px;" id="vrCancelar">Cancelar</button>`);
+  const inp = document.getElementById('vrNome');
+  const temNaLista = n=>lista.some(v=>normVar(v.nome)===normVar(n));
+  const desenhar = ()=>{
+    const q = normVar(inp.value);
+    const cat = STATE.catVariedades.filter(n=>!temNaLista(n) && (!q || normVar(n).includes(q))).sort((x,y)=>x.localeCompare(y,'pt-BR'));
+    document.getElementById('vrCatTit').textContent = STATE.catVariedades.length ? (q ? 'Cadastradas que combinam:' : 'Já cadastradas (toque para adicionar):') : 'Ainda não há variedades cadastradas — digite a primeira.';
+    document.getElementById('vrCat').innerHTML = cat.length ? cat.map(n=>`<button type="button" class="chip-opt" data-vrcat="${esc(n)}">＋ ${esc(n)}</button>`).join('')
+      : (STATE.catVariedades.length ? `<span class="field-hint">${q ? 'Nenhuma cadastrada com esse nome — toque em "＋ Adicionar" para criar.' : 'Todas as cadastradas já estão neste campo.'}</span>` : '');
+    document.getElementById('vrN').textContent = lista.length;
+    document.getElementById('vrLista').innerHTML = lista.length ? lista.map((v,i)=>`<div class="var-item"><span class="var-n">${i+1}</span><b>${esc(v.nome)}</b><button type="button" class="foto-x var-x" data-vrrm="${i}" aria-label="Remover">×</button></div>`).join('')
+      : '<div class="field-hint">Nenhuma variedade ainda.</div>';
+    document.querySelectorAll('[data-vrcat]').forEach(b=>b.addEventListener('click', ()=>{ adicionar(b.dataset.vrcat); }));
+    document.querySelectorAll('[data-vrrm]').forEach(b=>b.addEventListener('click', ()=>{ lista.splice(+b.dataset.vrrm,1); desenhar(); }));
+  };
+  const adicionar = nome=>{
+    nome = String(nome||'').trim().replace(/\s+/g,' ');
+    if(!nome){ toast("Digite o nome da variedade"); inp.focus(); return; }
+    if(temNaLista(nome)){ toast("Essa variedade já está neste campo"); return; }
+    const doCat = STATE.catVariedades.find(n=>normVar(n)===normVar(nome));
+    lista.push({ id: uid(), nome: doCat || nome });
+    inp.value = ''; desenhar(); inp.focus();
+  };
+  inp.addEventListener('input', desenhar);
+  inp.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); adicionar(inp.value); } });
+  document.getElementById('vrAdd').addEventListener('click', ()=>adicionar(inp.value));
+  document.getElementById('vrCancelar').addEventListener('click', closeModal);
+  document.getElementById('vrSalvar').addEventListener('click', async ()=>{
+    if(inp.value.trim()) adicionar(inp.value);
+    adicionarAoCatalogo(lista.map(v=>v.nome));
+    const atual = STATE.acoes.find(x=>x.id===a.id) || a;
+    if(podeEditar(atual)){
+      const patch = { variedades: lista, updatedAt: new Date().toISOString() };
+      if(!STATE.db) Object.assign(atual, patch);
+      else gravarSemEsperar(STATE.db.collection(FIRESTORE_COLLECTION).doc(atual.id).update(semUndefined(patch)));
+      closeModal(); toast(`${lista.length} variedade(s) salva(s) ✓`); renderAll();
+    } else {
+      const ok = await solicitarAlteracao(atual, { variedades: lista });
+      if(ok){ closeModal(); renderAll(); }
+    }
+  });
+  desenhar(); setTimeout(()=>inp.focus(), 50);
+}
+
+
+/* ---------------------------------------------------------------
+   14) COLHEITA DE UMA VARIEDADE NO CAMPO
+   Dados guardados em a.variedades[i].colheita:
+   { pms, stand, largura, distancia, area, pesoBruto, umidade, desconto, descontoTipo:'pct'|'kg' }
+   Contas:
+   - Área (ha)          = largura (m) × distância (m) ÷ 10.000  (ou digitada)
+   - Peso por ha        = peso bruto ÷ área
+   - Desconto (kg/ha)   = peso por ha × desconto% ÷ 100  (ou digitado em kg/ha)
+   - Peso líquido kg/ha = peso por ha − desconto
+   - Sacos por ha       = peso líquido ÷ 60
+------------------------------------------------------------------*/
+function calcColheita(c, acao){
+  c = c || {};
+  const larg = num(c.largura), dist = num(c.distancia);
+  const areaCalc = larg>0 && dist>0 ? larg*dist/10000 : NaN;
+  const area = areaCalc>0 ? areaCalc : (num(c.area)>0 ? num(c.area) : NaN);
+  const bruto = num(c.pesoBruto);
+  const pesoHa = bruto>0 && area>0 ? bruto/area : NaN;
+  const d = num(c.desconto);
+  const descKg = !isFinite(pesoHa) ? NaN : !(d>=0) ? 0 : c.descontoTipo==='kg' ? d : pesoHa*d/100;
+  const pesoLiq = isFinite(pesoHa) ? pesoHa - descKg : NaN;
+  const scHa = isFinite(pesoLiq) ? pesoLiq/60 : NaN;
+  const esp = num((acao && acao.campos || {}).espacamento);
+  const standHa = num(c.stand)>0 && esp>0 ? num(c.stand) * 10000/(esp/100) : NaN;
+  return { areaCalc, area, pesoHa, descKg, pesoLiq, scHa, standHa };
+}
+function abrirVariedade(acaoId, varId){
+  STATE.varAberta = { acaoId, varId }; STATE.varPronta = false;
+  STATE.telaAtual = 'variedade'; renderAll(); window.scrollTo(0,0);
+}
+function renderVariedade(){
+  const el = document.getElementById('view-variedade');
+  if(STATE.varPronta) return; // não redesenha enquanto a pessoa digita
+  const VA = STATE.varAberta || {};
+  const a = STATE.acoes.find(x=>x.id===VA.acaoId);
+  const v = a && (a.variedades||[]).find(x=>x.id===VA.varId);
+  if(!a || !v){ el.innerHTML = `<div class="empty-state"><div class="big">🔍</div>Variedade não encontrada.<br><button class="btn btn-sm" id="vdVoltar0" style="margin-top:10px;">← Voltar</button></div>`;
+    document.getElementById('vdVoltar0').addEventListener('click', ()=>a ? abrirAcao(a.id) : irPara('campos')); return; }
+  const c = v.colheita || {};
+  const pode = podeAlterarForm(a), direto = podeEditar(a);
+  const n = x=> (x===undefined || x===null || x==='') ? '' : String(x).replace('.',',');
+  const campo = (id, ic, lbl, val, extra)=>`<div class="field"><label for="${id}"><span class="lbl-ic">${ic}</span>${lbl}</label><input id="${id}" type="text" inputmode="decimal" value="${esc(n(val))}" ${pode?'':'disabled'} ${extra||''}></div>`;
+  const auto = (id, ic, lbl)=>`<div class="field"><label><span class="lbl-ic">${ic}</span>${lbl}</label><div class="auto-val" id="${id}">—</div></div>`;
+  el.innerHTML = `
+    <div class="detail-header">
+      <button class="btn btn-sm" id="vdVoltar">←</button>
+      <div class="grow"><div class="campo-sub" style="color:${TIPOS.campo.cor};font-weight:700;">🌱 ${esc(tituloAcao(a))} · ${esc(a.municipio||'')} · Plantio ${fmtDate(a.data)}</div><h1>${esc(v.nome)}</h1></div>
+    </div>
+    ${pode ? (direto ? '' : `<div class="field-hint" style="margin-bottom:10px;">✏️ Campo lançado por <b>${esc(a.consultor)}</b>. O que você preencher vai como pedido e só vale depois que ${esc(a.consultor)} aceitar (🔔).</div>`)
+           : `<div class="field-hint" style="margin-bottom:10px;">👁️ Seu acesso é somente visualizar.</div>`}
+    <div class="card">
+      <div class="section-title" style="margin-top:0;">🌱 Plantas</div>
+      <div class="grid2">
+        ${campo('vc_pms','⚖️','PMS (g)', c.pms)}
+        ${campo('vc_stand','🌿','Stand final (plantas/m)', c.stand)}
+      </div>
+      <div class="field-hint" id="vc_standHa" style="margin:-4px 0 6px;"></div>
+      <div class="section-title">📐 Área colhida</div>
+      <div class="grid2">
+        ${campo('vc_largura','↔️','Largura (m)', c.largura)}
+        ${campo('vc_distancia','↕️','Distância (m)', c.distancia)}
+      </div>
+      ${campo('vc_area','🗺️','Área (ha) — largura × distância ÷ 10.000', c.area, 'placeholder="Preenchida automaticamente"')}
+      <div class="section-title">⚖️ Peso e desconto</div>
+      <div class="grid2">
+        ${campo('vc_bruto','🧺','Peso bruto (kg)', c.pesoBruto)}
+        ${auto('vc_pesoHa','📊','Peso por hectare (kg/ha)')}
+        ${campo('vc_umidade','💧','Umidade (%)', c.umidade)}
+        ${campo('vc_desconto','➖','Desconto', c.desconto)}
+      </div>
+      <div class="chip-select" style="margin:-4px 0 10px;">
+        <span class="field-hint" style="margin:0 4px 0 0;">Desconto em:</span>
+        <button type="button" class="chip-opt ${c.descontoTipo!=='kg'?'sel':''}" data-vcdt="pct" ${pode?'':'disabled'}>% do peso</button>
+        <button type="button" class="chip-opt ${c.descontoTipo==='kg'?'sel':''}" data-vcdt="kg" ${pode?'':'disabled'}>kg/ha</button>
+      </div>
+      <div class="grid2">
+        ${auto('vc_pesoLiq','✅','Peso líquido (kg/ha)')}
+        ${auto('vc_scHa','🎒','Sacos por hectare (sc/ha)')}
+      </div>
+      <div id="vc_destaque"></div>
+    </div>
+    <div class="field-hint" id="vcErro" style="color:var(--danger);margin-top:8px;"></div>
+    ${pode ? `<button class="btn btn-primary btn-block" id="vcSalvar" style="margin-top:8px;">${direto ? '✅ Salvar colheita' : '📨 Enviar alteração'}</button>` : ''}
+    <button class="btn btn-block" id="vcVoltar2" style="margin-top:8px;">← Voltar ao campo</button>
+    <div class="field-hint" style="margin-top:10px;">Contas: área = largura × distância ÷ 10.000 · peso/ha = peso bruto ÷ área · peso líquido = peso/ha − desconto · sacos/ha = peso líquido ÷ 60.</div>`;
+  STATE.varPronta = true;
+  let descTipo = c.descontoTipo==='kg' ? 'kg' : 'pct';
+  const val = id=>document.getElementById(id).value.trim();
+  const ler = ()=>({ pms:val('vc_pms'), stand:val('vc_stand'), largura:val('vc_largura'), distancia:val('vc_distancia'), area:val('vc_area'),
+    pesoBruto:val('vc_bruto'), umidade:val('vc_umidade'), desconto:val('vc_desconto'), descontoTipo:descTipo });
+  const f = (x, d)=> isFinite(x) ? fmt(x, d) : '—';
+  const atualizar = (origem)=>{
+    const cc = ler(), r = calcColheita(cc, a);
+    if(isFinite(r.areaCalc) && (origem==='vc_largura' || origem==='vc_distancia' || origem==='inicio')){
+      document.getElementById('vc_area').value = String(+r.areaCalc.toFixed(6)).replace('.',',');
+    }
+    document.getElementById('vc_pesoHa').textContent = f(r.pesoHa, 1);
+    document.getElementById('vc_pesoLiq').textContent = f(r.pesoLiq, 1);
+    document.getElementById('vc_scHa').textContent = f(r.scHa, 2);
+    document.getElementById('vc_standHa').textContent = isFinite(r.standHa) ? `≈ ${fmtInt(r.standHa)} plantas/ha (espaçamento de ${fmt(num(a.campos.espacamento),0)} cm do campo)` : '';
+    document.getElementById('vc_destaque').innerHTML = isFinite(r.scHa) ? `<div class="destaque" style="margin-top:10px;"><span>${esc(v.nome)}</span><b>${fmt(r.scHa,1)} sc/ha</b><span>${fmtInt(r.pesoLiq)} kg/ha líquidos · desconto de ${fmtInt(r.descKg)} kg/ha</span></div>` : '';
+  };
+  ['vc_pms','vc_stand','vc_largura','vc_distancia','vc_area','vc_bruto','vc_umidade','vc_desconto'].forEach(id=>document.getElementById(id).addEventListener('input', ()=>atualizar(id)));
+  el.querySelectorAll('[data-vcdt]').forEach(b=>b.addEventListener('click', ()=>{ descTipo = b.dataset.vcdt; el.querySelectorAll('[data-vcdt]').forEach(x=>x.classList.toggle('sel', x===b)); atualizar('desc'); }));
+  atualizar('inicio');
+  const sair = ()=>{ STATE.varPronta = false; abrirAcao(a.id); };
+  document.getElementById('vdVoltar').addEventListener('click', sair);
+  document.getElementById('vcVoltar2').addEventListener('click', sair);
+  const bs = document.getElementById('vcSalvar');
+  if(bs) bs.addEventListener('click', async ()=>{
+    const cc = ler(), erro = document.getElementById('vcErro'); erro.textContent = '';
+    const ruins = Object.entries(cc).filter(([k,x])=>k!=='descontoTipo' && x!=='' && isNaN(num(x))).map(([k])=>k);
+    if(ruins.length){ erro.textContent = 'Use só números nos campos (vírgula para decimais).'; return; }
+    const col = {}; Object.entries(cc).forEach(([k,x])=>{ col[k] = k==='descontoTipo' ? x : (x==='' ? null : num(x)); });
+    const atual = STATE.acoes.find(x=>x.id===a.id) || a;
+    const lista = (atual.variedades||[]).map(x=>x.id===v.id ? { ...x, colheita: col } : x);
+    if(podeEditar(atual)){
+      const patch = { variedades: lista, updatedAt: new Date().toISOString() };
+      if(!STATE.db) Object.assign(atual, patch);
+      else gravarSemEsperar(STATE.db.collection(FIRESTORE_COLLECTION).doc(atual.id).update(semUndefined(patch)));
+      toast('Colheita salva ✓'); sair();
+    } else {
+      const ok = await solicitarAlteracao(atual, { variedades: lista });
+      if(ok) sair();
+    }
+  });
 }
 
 
