@@ -469,8 +469,6 @@ details.cat-det>summary{cursor:pointer;font-size:13px;font-weight:700;color:var(
     <button class="tab" data-maintab="placas">🪧 Placas</button>
     <button class="tab" data-maintab="dias">👨‍🌾 Dias de campo</button>
     <button class="tab" data-maintab="treinamentos">🎓 Treinamentos</button>
-    <button class="tab" data-maintab="galeria">🖼️ Galeria</button>
-    <button class="tab" data-maintab="relatorios">📈 Relatórios</button>
     <button class="tab" data-maintab="ferramentas">🧰 Ferramentas</button>
   </div>
 
@@ -480,8 +478,6 @@ details.cat-det>summary{cursor:pointer;font-size:13px;font-weight:700;color:var(
     <div id="view-placas" hidden></div>
     <div id="view-dias" hidden></div>
     <div id="view-treinamentos" hidden></div>
-    <div id="view-galeria" hidden></div>
-    <div id="view-relatorios" hidden></div>
     <div id="view-ferramentas" hidden></div>
     <div id="view-acao" hidden></div>
     <div id="view-form" hidden></div>
@@ -1502,7 +1498,7 @@ function abrirEscolhaTipo(){
 /* ---------------------------------------------------------------
    6) RENDER — DESPACHANTE PRINCIPAL
 ------------------------------------------------------------------*/
-const VIEWS = ["dashboard","campos","placas","dias","treinamentos","galeria","relatorios","ferramentas","acao","form"];
+const VIEWS = ["dashboard","campos","placas","dias","treinamentos","ferramentas","acao","form"];
 function renderAll(){
   if(document.getElementById('app').hidden) return;
   const tela = STATE.telaAtual;
@@ -1518,8 +1514,6 @@ function renderAll(){
   document.querySelectorAll('#mainTabs .tab').forEach(b=>b.classList.toggle('active', b.dataset.maintab===tabAtiva));
   if(tela==="dashboard") renderDashboard();
   else if(TAB2TIPO[tela]) renderListaTipo(tela);
-  else if(tela==="galeria") renderGaleria();
-  else if(tela==="relatorios") renderRelatorios();
   // Ferramentas não dependem dos dados sincronizados — só desenha uma vez,
   // para não apagar o que a pessoa está digitando numa calculadora.
   else if(tela==="ferramentas"){ const el = document.getElementById('view-ferramentas'); if(!el.innerHTML) renderFerramentas(); }
@@ -1942,12 +1936,6 @@ function renderDashboard(){
   const ult = base.slice().sort((a,b)=>String(b.criadoEm||'').localeCompare(String(a.criadoEm||''))).slice(0,5);
   const comGps = base.filter(a=>a.lat!=null && a.lng!=null && !isNaN(a.lat) && !isNaN(a.lng));
   el.innerHTML = `
-    <div class="stat-row">
-      <div class="stat"><b>${base.length}</b><span>Ações na safra</span></div>
-      <div class="stat"><b>${base.filter(a=>a.status==='Concluído').length}</b><span>Concluídas</span></div>
-      <div class="stat"><b>${fmtInt(somaCampo(base,'participantes'))}</b><span>Participantes</span></div>
-      <div class="stat"><b>${nFotos}</b><span>Fotos</span></div>
-    </div>
     ${(()=>{ if(!ehResponsavel()) return ''; const d = diasDesdeBackup(); if(d!=null && d<30) return '';
       return `<div class="field-hint" style="background:var(--yellow-soft);color:var(--ink);border-radius:10px;padding:8px 10px;margin-bottom:12px;display:flex;gap:8px;align-items:center;justify-content:space-between;">💾 ${d==null?'Nenhum backup feito neste aparelho ainda.':`Último backup há ${d} dias.`}<button type="button" class="btn btn-sm" id="dashBackup">Fazer backup</button></div>`; })()}
     <div class="tile-grid tipo-grid">
@@ -1962,11 +1950,8 @@ function renderDashboard(){
       <div class="card" style="padding:4px 14px;">${avisos.slice(0,8).map(v=>`
         <div class="aviso-row" data-abrir="${esc(v.a.id)}"><span class="aviso-ic" style="background:${tipoDe(v.a).cor}">${tipoDe(v.a).ic}</span>
           <div class="grow"><b style="${v.grave?'color:var(--danger);':''}">${esc(v.txt)}</b><div class="campo-sub">${esc(tituloAcao(v.a))} · ${esc(v.a.municipio||'')}</div></div></div>`).join('')}</div>` : ''}
-    <div class="section-title">📈 Ações por mês</div>
-    <div class="card">${tplGraficoMeses(base)}</div>
     ${comGps.length ? `<div class="section-title">🗺️ Mapa das ações (${comGps.length})</div><div class="card" style="padding:6px;"><div id="mapaAcoes"></div></div>` : ''}
-    <div class="section-title">🕘 Últimas ações lançadas</div>
-    ${ult.length ? ult.map(acaoCardHTML).join('') : `<div class="empty-state"><div class="big">🌾</div>Nenhuma ação lançada nesta safra.${somenteLeitura()?'':' Toque em "+" para lançar a primeira.'}</div>`}
+    ${base.length ? '' : `<div class="empty-state"><div class="big">🌾</div>Nenhuma ação lançada nesta safra.${somenteLeitura()?'':' Toque em "+" para lançar a primeira.'}</div>`}
     <div class="footer-note">Agrigon · Safra ${esc(STATE.safraAtual)}</div>`;
   const dbk = document.getElementById('dashBackup'); if(dbk) dbk.addEventListener('click', abrirBackup);
   el.querySelectorAll('[data-irtab]').forEach(b=>b.addEventListener('click', ()=>irPara(b.dataset.irtab)));
