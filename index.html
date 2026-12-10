@@ -471,6 +471,7 @@ details.cat-det>summary{cursor:pointer;font-size:13px;font-weight:700;color:var(
     <button class="tab" data-maintab="treinamentos">🎓 Treinamentos</button>
     <button class="tab" data-maintab="galeria">🖼️ Galeria</button>
     <button class="tab" data-maintab="relatorios">📈 Relatórios</button>
+    <button class="tab" data-maintab="ferramentas">🧰 Ferramentas</button>
   </div>
 
   <main>
@@ -481,6 +482,7 @@ details.cat-det>summary{cursor:pointer;font-size:13px;font-weight:700;color:var(
     <div id="view-treinamentos" hidden></div>
     <div id="view-galeria" hidden></div>
     <div id="view-relatorios" hidden></div>
+    <div id="view-ferramentas" hidden></div>
     <div id="view-acao" hidden></div>
     <div id="view-form" hidden></div>
   </main>
@@ -504,9 +506,8 @@ details.cat-det>summary{cursor:pointer;font-size:13px;font-weight:700;color:var(
 <script>
 /* ============================================================
    AGRIGON — app de ações de difusão
-   Feito a partir da base do app "Urtigão no Campo": mesmo login por
-   consultor + senha, safra, banco Firebase em tempo real, modo sem sinal,
-   notificações (🔔) e configurações (⚙️).
+   Login por consultor + senha, safra, banco Firebase em tempo real, modo
+   sem sinal, notificações (🔔), configurações (⚙️) e ferramentas (🧰).
    Tipos de ação: Campos de difusão, Emplacamentos de rodovia, Dias de
    campo e Treinamentos — cada um com fotos, galeria e relatórios.
    ============================================================ */
@@ -549,6 +550,9 @@ const STATE = {
   unsubscribe: null,
   fotoCache: {},
   mapa: null,
+  ferrTool: null,        // ferramenta aberta na aba Ferramentas (null = painel)
+  refFotos: {},          // fotos de referência dos guias, por "categoria:item"
+  guia: null,
   avisoAberturaMostrado: false
 };
 const ROTULOS_DADOS = {};
@@ -618,6 +622,20 @@ function addDias(iso, dias){
 }
 const MESES_ABREV = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 function semUndefined(o){ return JSON.parse(JSON.stringify(o)); }
+function calcPopTeoricaHa(sementesPorMetro, espacamentoCm){
+  const s = num(sementesPorMetro), e = num(espacamentoCm);
+  if(isNaN(s)||isNaN(e)||e<=0) return NaN;
+  const metrosLinearesPorHa = 10000/(e/100);
+  return s * metrosLinearesPorHa;
+}
+function desvioPadrao(arr, m){
+  if(arr.length<2) return NaN;
+  const mm = m ?? media(arr);
+  const variancia = arr.reduce((a,b)=>a+Math.pow(b-mm,2),0)/(arr.length-1);
+  return Math.sqrt(variancia);
+}
+function rotuloMaterial(campo, mat){ return campo ? tituloAcao(campo) : ''; }
+
 /* ---- localStorage ---- */
 const LS_KEY = "agrigon_consultor";
 function loadConsultorLocal(){
@@ -814,7 +832,7 @@ function podePropor(campo){ return !!campo && !!STATE.consultor && !ehDono(campo
 function podeAlterarForm(campo){ return podeEditar(campo) || podePropor(campo); }
 /* ---------------------------------------------------------------
    SENHAS INDIVIDUAIS DOS CONSULTORES
-   - Primeiro acesso de cada consultor: senha padrão "urtigao" e, em
+   - Primeiro acesso de cada consultor: senha padrão "agrigon" e, em
      seguida, ele cria a própria senha (no mínimo 4 caracteres).
    - A senha nunca é guardada: só um "resumo" (SHA-256 com sal) no doc
      config_agrigon/acessos — ninguém consegue ler a senha de ninguém.
@@ -1011,7 +1029,7 @@ async function excluirDocsEmLotes(refs){
 function abrirModalZerarAcoes(){
   openModal(`
     <h3>🗑️ Excluir todas as ações lançadas</h3>
-    <p class="field-hint" style="margin-bottom:8px;">Apaga <b>${STATE.acoes.length} ação(ões)</b> de todas as safras, com todas as fotos, para <b>todos os consultores</b>. Não tem como desfazer — faça um backup antes.</p>
+    <p class="field-hint" style="margin-bottom:8px;">Apaga <b>${STATE.acoes.length} ação(ões)</b> de todas as safras, com todas as fotos (as fotos de referência dos guias ficam), para <b>todos os consultores</b>. Não tem como desfazer — faça um backup antes.</p>
     <div class="field"><label>Senha do responsável (${RESPONSAVEL})</label><input type="password" id="zerarSenha" autocomplete="off" placeholder="Digite a sua senha"></div>
     <div class="field-hint" id="zerarErro" style="color:var(--danger);display:none;">Senha incorreta.</div>
     <button class="btn btn-danger btn-block" id="zerarOk">Excluir tudo</button>
@@ -1025,7 +1043,7 @@ function abrirModalZerarAcoes(){
       const n = STATE.acoes.length;
       if(STATE.db){
         await excluirDocsEmLotes((await STATE.db.collection(FIRESTORE_COLLECTION).get()).docs.map(d=>d.ref));
-        await excluirDocsEmLotes((await STATE.db.collection(FOTOS_COLLECTION).get()).docs.map(d=>d.ref));
+        await excluirDocsEmLotes((await STATE.db.collection(FOTOS_COLLECTION).get()).docs.filter(d=>!d.data().refItem).map(d=>d.ref)); // fotos de referência dos guias ficam
       } else STATE.acoes = [];
       closeModal(); STATE.telaAtual = "dashboard"; renderAll();
       toast(`${n} ação(ões) excluída(s) ✓`);
@@ -1460,6 +1478,7 @@ function showApp(){
   document.querySelectorAll('#mainTabs .tab').forEach(btn=>btn.addEventListener('click', ()=>{
     if(STATE.telaAtual==='form' && !confirm('Sair sem salvar esta ação?')) return;
     STATE.form = null; STATE.formPronto = false;
+    if(btn.dataset.maintab==="ferramentas"){ STATE.ferrTool = null; document.getElementById('view-ferramentas').innerHTML = ""; }
     irPara(btn.dataset.maintab);
   }));
   initFirestore();
@@ -1483,7 +1502,7 @@ function abrirEscolhaTipo(){
 /* ---------------------------------------------------------------
    6) RENDER — DESPACHANTE PRINCIPAL
 ------------------------------------------------------------------*/
-const VIEWS = ["dashboard","campos","placas","dias","treinamentos","galeria","relatorios","acao","form"];
+const VIEWS = ["dashboard","campos","placas","dias","treinamentos","galeria","relatorios","ferramentas","acao","form"];
 function renderAll(){
   if(document.getElementById('app').hidden) return;
   const tela = STATE.telaAtual;
@@ -1501,6 +1520,9 @@ function renderAll(){
   else if(TAB2TIPO[tela]) renderListaTipo(tela);
   else if(tela==="galeria") renderGaleria();
   else if(tela==="relatorios") renderRelatorios();
+  // Ferramentas não dependem dos dados sincronizados — só desenha uma vez,
+  // para não apagar o que a pessoa está digitando numa calculadora.
+  else if(tela==="ferramentas"){ const el = document.getElementById('view-ferramentas'); if(!el.innerHTML) renderFerramentas(); }
   else if(tela==="acao") renderAcaoDetalhe();
   else if(tela==="form") renderForm();
 }
@@ -1546,7 +1568,7 @@ async function gerarBackup(incluirFotos){
     const cf = await STATE.db.collection(CATALOGO_COLLECTION).get();
     dados.config = cf.docs.map(d=>({ id:d.id, ...d.data() }));
     const sf = await STATE.db.collection(FOTOS_COLLECTION).get();
-    dados.fotos = incluirFotos ? sf.docs.map(d=>({ id:d.id, ...d.data() })) : [];
+    dados.fotos = sf.docs.map(d=>({ id:d.id, ...d.data() })).filter(f=> incluirFotos || f.refItem); // base de referência dos guias sempre vai
     try{ const sa = await STATE.db.collection(ALTERACOES_COLLECTION).get(); dados.alteracoes = sa.docs.map(d=>({ id:d.id, ...d.data() })); }
     catch(e){ console.warn('Backup sem os pedidos de alteração:', e); }
   } else {
@@ -2479,6 +2501,1079 @@ async function fichaPDF(a){
   toast("Ficha gerada ✓");
 }
 
+
+/* ---------------------------------------------------------------
+   12) ABA "🧰 Ferramentas" — calculadoras agronômicas de campo e guias de
+   identificação (funcionam sem internet; as calculadoras não gravam nada).
+------------------------------------------------------------------*/
+// Coeficientes aproximados por tonelada de grãos (kg/t) — referências
+// usuais de literatura (Embrapa); editáveis na própria tela.
+const COEF_NUTRIENTES = {
+  soja:  { extracao:{ N:80, P2O5:15, K2O:38 }, exportacao:{ N:51, P2O5:10, K2O:20 } },
+  milho: { extracao:{ N:22, P2O5:9,  K2O:19 }, exportacao:{ N:15, P2O5:8,  K2O:5  } }
+};
+const SEMENTES_PADRAO = { soja:14, milho:3.3 };
+const PRODUT_PADRAO = { soja:70, milho:160 };
+function ferrNum(id){ const el = document.getElementById(id); return el ? num(el.value) : NaN; }
+function parseFormulacao(txt){
+  const p = String(txt||'').split(/[^0-9.,]+/).filter(Boolean).map(x=>num(x));
+  return { N:p[0]||0, P2O5:p[1]||0, K2O:p[2]||0, ok:p.length>=3 && p.slice(0,3).every(v=>!isNaN(v)) };
+}
+function parseListaNumeros(txt){
+  return String(txt||'').split(/[\s;]+|,(?=\s)|\n/).map(x=>num(x)).filter(v=>!isNaN(v) && v>0);
+}
+function resultadoHTML(itens){
+  return `<div class="calc-box">${itens.map(([v,l])=>`<div class="calc-item"><b>${v}</b><span>${l}</span></div>`).join('')}</div>`;
+}
+
+const FERR_TOOLS = [
+  { k:"adubo",      icon:"🚜", t:"Adubo no sulco",       d:"Gramas por metro e conferência da coleta por linha" },
+  { k:"nutrientes", icon:'<span class="npk">N<i>P</i>K</span>', t:"Nutrientes e balanço", d:"NPK da fórmula × o que a lavoura exporta" },
+  { k:"motora",     icon:"⚙️", t:"Motora × movida",      d:"Engrenagens para acertar a quantidade" },
+  { k:"calagem",    icon:"🪨", t:"Calagem e gessagem",   d:"Calcário e gesso pela análise de solo" },
+  { k:"cv",         icon:"🌱", t:"CV do plantio",        d:"Distribuição de plantas na linha" },
+  { k:"pulverizador",icon:"💧", t:"Pulverizador",        d:"Vazão e variação entre bicos" }
+];
+function renderFerramentas(){
+  const el = document.getElementById('view-ferramentas');
+  const tool = FERR_TOOLS.find(t=>t.k===STATE.ferrTool);
+  if(!tool){
+    el.innerHTML = `
+      <div class="detail-header"><div class="grow">
+        <h1 style="margin-bottom:2px;">🧰 Ferramentas</h1>
+        <div class="campo-sub">Calculadoras de campo e guias de identificação. Funcionam sem internet (fotos de referência precisam de conexão).</div>
+      </div></div>
+      <div class="section-title">Calculadoras</div>
+      <div class="tile-grid">
+        ${FERR_TOOLS.map(t=>`<button type="button" class="tile" data-ftool="${t.k}"><span class="tile-ic">${t.icon}</span><b>${t.t}</b><span>${t.d}</span></button>`).join('')}
+      </div>
+      <div class="section-title">Guias de identificação (com comparação de fotos)</div>
+      <div class="tile-grid">
+        ${Object.entries(GUIA_CATS).map(([k,c])=>`<button type="button" class="tile tile-guia" data-fguia="${k}"><span class="tile-ic">${c.icon}</span><b>${c.label}</b><span>${c.itens.length} itens</span></button>`).join('')}
+      </div>
+      <div class="footer-note">Resultados de apoio à decisão — confira sempre com a regulagem real e a recomendação técnica.</div>`;
+    el.querySelectorAll('[data-ftool]').forEach(b=>b.addEventListener('click', ()=>{ STATE.ferrTool = b.dataset.ftool; renderFerramentas(); window.scrollTo(0,0); }));
+    el.querySelectorAll('[data-fguia]').forEach(b=>b.addEventListener('click', ()=>abrirGuia({ cat:b.dataset.fguia })));
+    return;
+  }
+  el.innerHTML = `
+    <div class="detail-header">
+      <button class="btn btn-sm" id="ferrVoltar">← Ferramentas</button>
+      <h1>${tool.icon} ${tool.t}</h1>
+    </div>
+    <div class="card" id="ferrCorpo">${FERR_TPL[tool.k]()}</div>`;
+  document.getElementById('ferrVoltar').addEventListener('click', ()=>{ STATE.ferrTool = null; renderFerramentas(); window.scrollTo(0,0); });
+  FERR_WIRE[tool.k]();
+}
+function campoNum(id, label, valor, extra){
+  return `<div class="field"><label>${label}</label><input id="${id}" type="number" step="any" inputmode="decimal" value="${valor??''}" ${extra||''}></div>`;
+}
+function chipsHTML(attr, opcoes, sel){
+  return `<div class="chip-select" style="margin-bottom:10px;">${opcoes.map(([v,t])=>`<button type="button" class="chip-opt ${v===sel?'sel':''}" ${attr}="${v}">${t}</button>`).join('')}</div>`;
+}
+function ligarChips(attr, cb){
+  const els = document.querySelectorAll(`[${attr}]`);
+  els.forEach(b=>b.addEventListener('click', ()=>{ els.forEach(x=>x.classList.toggle('sel', x===b)); cb(b.getAttribute(attr)); }));
+}
+function veredito(nivel, texto){
+  const cls = { ok:'badge-colheita', atencao:'badge-implantacao', ruim:'badge-danger' }[nivel];
+  const ic = { ok:'✅', atencao:'⚠️', ruim:'❌' }[nivel];
+  return `<div class="veredito ${nivel}"><span class="badge ${cls}">${ic}</span> ${texto}</div>`;
+}
+const metrosLinearesHa = espCm => espCm>0 ? 10000/(espCm/100) : NaN;
+
+const FERR_TPL = {
+  adubo: ()=>`
+    <div class="grid2">${campoNum('rg_dose','Dose desejada (kg/ha)',250)}${campoNum('rg_esp','Espaçamento (cm)',50)}</div>
+    ${campoNum('rg_metros','Metros percorridos na coleta',50)}
+    <div id="rg_res"></div>
+    <div class="section-title">🧪 Conferir a coleta</div>
+    ${campoNum('cl_n','Nº de linhas coletadas',4,'step="1" min="1" max="40" inputmode="numeric"')}
+    <div class="field-hint" style="margin:-4px 0 6px;">Peso de adubo (g) de cada linha nos ${'metros'} acima:</div>
+    <div id="cl_linhas" class="linhas-grid"></div>
+    <div id="cl_res"></div>`,
+  nutrientes: ()=>`
+    ${chipsHTML('data-nucult',[['soja','Soja'],['milho','Milho']],'soja')}
+    <div class="grid2">
+      <div class="field"><label>Formulação (N-P₂O₅-K₂O)</label><input id="nu_form" value="04-30-10"></div>
+      ${campoNum('nu_dose','Dose no plantio (kg/ha)',250)}
+    </div>
+    ${campoNum('nu_prod','Produtividade esperada (sc/ha)',PRODUT_PADRAO.soja)}
+    <div class="field"><label>Vai ter cobertura de K₂O?</label>${chipsHTML('data-nucob',[['nao','Não'],['sim','Sim']],'nao')}</div>
+    <div id="nu_cobBox" style="display:none;">
+      <div class="grid2">
+        <div class="field"><label>Produto</label>
+          <select id="nu_cobProd"><option value="60">Cloreto de potássio — KCl (60% K₂O)</option><option value="50">Sulfato de potássio (50% K₂O)</option><option value="outro">Outro</option></select>
+        </div>
+        ${campoNum('nu_cobDose','Dose da cobertura (kg/ha)',100)}
+      </div>
+      <div class="field" id="nu_cobPctBox" style="display:none;max-width:220px;"><label>% de K₂O do produto</label><input id="nu_cobPct" type="number" step="any" value="60"></div>
+    </div>
+    <div id="nu_res"></div>
+    <details style="margin-top:10px;">
+      <summary class="field-hint" style="cursor:pointer;">⚙️ Valores de referência (kg por tonelada de grãos)</summary>
+      <div class="table-scroll"><table class="data-table" style="margin-top:6px;">
+        <thead><tr><th></th><th>N</th><th>P₂O₅</th><th>K₂O</th></tr></thead>
+        <tbody>
+          <tr><td>Exportação (grãos)</td>${['N','P2O5','K2O'].map(n=>`<td><input class="coef" id="coef_exp_${n}" type="number" step="any"></td>`).join('')}</tr>
+          <tr><td>Extração (planta toda)</td>${['N','P2O5','K2O'].map(n=>`<td><input class="coef" id="coef_ext_${n}" type="number" step="any"></td>`).join('')}</tr>
+        </tbody></table></div>
+      <div class="field-hint">Médias de literatura (Embrapa) — ajuste à sua referência regional.</div>
+    </details>`,
+  motora: ()=>`
+    ${chipsHTML('data-rmtipo',[['adubo','Adubo (kg/ha)'],['semente','Semente (sem/m)']],'adubo')}
+    <div class="grid2">${campoNum('rm_mot','Motora atual (dentes)',20)}${campoNum('rm_mov','Movida atual (dentes)',22)}</div>
+    <div class="grid2">${campoNum('rm_atual','<span id="rm_lblA">Está caindo (kg/ha)</span>',210)}${campoNum('rm_desej','<span id="rm_lblD">Preciso que caia (kg/ha)</span>',250)}</div>
+    <div class="field"><label>Engrenagens MOTORAS disponíveis (dentes)</label><input id="rm_listMot" inputmode="numeric" value="13 15 16 17 18 19 20 21 22 23 24 25 26 28 30"></div>
+    <div class="field"><label>Engrenagens MOVIDAS disponíveis (dentes)</label><input id="rm_listMov" inputmode="numeric" value="13 15 16 17 18 19 20 21 22 23 24 25 26 28 30 32 34"></div>
+    <div class="field-hint" style="margin-top:-4px;">Separe por espaço — confira na tabela do manual da plantadeira.</div>
+    <div id="rm_res"></div>`,
+  cv: ()=>`
+    ${chipsHTML('data-cvcult',[['soja','Soja'],['milho','Milho']],'soja')}
+    <div class="grid2">${campoNum('cv_sem','Sementes por metro (regulagem)',14)}${campoNum('cv_esp','Espaçamento (cm)',45)}</div>
+    <div class="field"><label>Distância entre plantas vizinhas (cm)</label>
+      <div class="hstack">
+        <input id="cv_val" type="text" inputmode="decimal" placeholder="Ex: 7,5" autocomplete="off" style="flex:1;min-width:0;">
+        <button type="button" class="btn btn-primary" id="cv_add" style="flex:none;">＋ Adicionar</button>
+      </div>
+      <div class="field-hint">Meça planta a planta numa sequência da linha e adicione uma medida de cada vez (mínimo 20). Toque numa medida para apagar.</div></div>
+    <div class="hstack" style="justify-content:space-between;margin-bottom:4px;"><b id="cv_n" style="font-size:13px;"></b><button type="button" class="btn btn-sm btn-ghost" id="cv_limpar" style="padding:2px 0;color:var(--danger);">Limpar</button></div>
+    <div id="cv_lista" class="chip-select" style="margin-bottom:10px;"></div>
+    <div id="cv_res"></div>`,
+  fontes: ()=>`
+    ${chipsHTML('data-focult',[['soja','Soja'],['milho','Milho']],'soja')}
+    <div class="grid2">${campoNum('fo_prod','Produtividade esperada (sc/ha)',PRODUT_PADRAO.soja)}${campoNum('fo_saca','Preço da saca (R$) — opcional','','placeholder="Ex: 120"')}</div>
+    <div class="field"><label>Necessidade de nutrientes</label>${chipsHTML('data-fobase',[['export','Repor o que sai nos grãos'],['manual','Digitar a dose (kg/ha)']],'export')}</div>
+    <div class="grid2" id="fo_manBox" style="display:none;">${campoNum('fo_p','P₂O₅ (kg/ha)',90)}${campoNum('fo_k','K₂O (kg/ha)',90)}</div>
+    <div class="section-title">Fontes e preços (R$ por tonelada)</div>
+    <div class="fonte-row fonte-head"><span>Fonte</span><span>N-P-K</span><span>R$/t</span></div>
+    <div id="fo_fontes"></div>
+    <div class="fonte-row"><input class="fo-nome" value="Cloreto de potássio (KCl)" readonly><input class="fo-form" value="00-00-60" readonly><input class="fo-preco" id="fo_kcl" placeholder="R$/t" type="number" inputmode="decimal"></div>
+    <div id="fo_res" style="margin-top:10px;"></div>`,
+  pulverizador: ()=>`
+    <div class="grid2">${campoNum('pv_taxa','Taxa de aplicação (L/ha)',100)}${campoNum('pv_vel','Velocidade (km/h)',12)}</div>
+    <div class="grid2">${campoNum('pv_esp','Espaçamento entre bicos (cm)',50)}${campoNum('pv_tanque','Tanque (L)',2000)}</div>
+    <div id="pv_res"></div>
+    <div class="section-title">💧 Conferir os bicos</div>
+    <div class="grid2">${campoNum('pv_n','Nº de bicos coletados',6,'step="1" min="1" max="60" inputmode="numeric"')}${campoNum('pv_seg','Tempo de coleta (s)',60)}</div>
+    <div class="field-hint" style="margin:-4px 0 6px;">Volume coletado (mL) em cada bico:</div>
+    <div id="pv_bicos" class="linhas-grid"></div>
+    <div id="pv_res2"></div>`,
+  calagem: ()=>`
+    <div class="section-title" style="margin-top:0;">🪨 Calagem (camada 0–20 cm)</div>
+    ${chipsHTML('data-cametodo',[['v','Saturação por bases (V%)'],['al','Al e Ca+Mg (Embrapa Cerrados)']],'v')}
+    <div id="ca_boxV">
+      <div class="grid2">${campoNum('ca_T','CTC a pH 7 — T (cmolc/dm³)','','placeholder="Ex: 7,5"')}${campoNum('ca_V1','V% atual (V1)','','placeholder="Ex: 38"')}</div>
+      <div class="field"><label>V% desejado (V2)</label>
+        <select id="ca_V2sel">
+          <option value="50">50% — Soja/milho no Cerrado (Embrapa Cerrados)</option>
+          <option value="60">60% — Soja (Boletim 100 — IAC/ESALQ)</option>
+          <option value="70">70% — Milho (Boletim 100 — IAC/ESALQ)</option>
+          <option value="outro">Outro valor</option>
+        </select></div>
+      <div class="field" id="ca_V2box" style="display:none;max-width:200px;"><label>V2 (%)</label><input id="ca_V2" type="number" step="any" value="55"></div>
+    </div>
+    <div id="ca_boxAl" style="display:none;">
+      <div class="grid2">${campoNum('ca_Al','Al trocável (cmolc/dm³)','','placeholder="Ex: 0,4"')}${campoNum('ca_CaMg','Ca + Mg (cmolc/dm³)','','placeholder="Ex: 1,6"')}</div>
+      ${campoNum('ca_arg','Argila (%)','','placeholder="Ex: 30"')}
+    </div>
+    <div class="grid2">${campoNum('ca_prnt','PRNT do calcário (%)',80)}${campoNum('ca_prof','Profundidade de incorporação (cm)',20)}</div>
+    <div class="grid2">${campoNum('ca_Mg','Mg (cmolc/dm³) — opcional','','placeholder="Ex: 0,4"')}${campoNum('ca_area','Área (ha)',1)}</div>
+    <div class="field-hint" style="margin:-4px 0 8px;">Laudo em mmolc/dm³? Divida por 10 para ter cmolc/dm³.</div>
+    <div id="ca_res"></div>
+    <div class="section-title">⬜ Gessagem (camada 20–40 cm)</div>
+    <div class="grid2">${campoNum('ge_Ca','Ca (cmolc/dm³)','','placeholder="Ex: 0,3"')}${campoNum('ge_Al','Al (cmolc/dm³)','','placeholder="Ex: 0,6"')}</div>
+    <div class="grid2">${campoNum('ge_m','Saturação por Al — m (%)','','placeholder="Ex: 25"')}${campoNum('ge_arg','Argila (%)','','placeholder="Ex: 30"')}</div>
+    <div id="ge_res"></div>
+    <div class="field-hint" style="margin-top:8px;">Referências: calagem por saturação por bases (Raij et al., Boletim 100 — IAC/ESALQ; Embrapa Cerrados, V2 = 50%) e pelo Al e Ca+Mg (Sousa &amp; Lobato, Embrapa Cerrados: Y = 1 a 4 conforme a argila). Gessagem: Embrapa Cerrados — indicada com Ca ≤ 0,5 cmolc/dm³, Al &gt; 0,5 cmolc/dm³ ou m &gt; 20% em 20–40 cm; dose = 50 × argila (%) kg/ha. Em plantio direto, siga também a recomendação regional para calagem superficial.</div>`
+};
+
+const FERR_WIRE = {
+  regulagem(){
+    const calc = ()=>{
+      const dose = ferrNum('rg_dose'), esp = ferrNum('rg_esp'), metros = ferrNum('rg_metros');
+      const mlin = metrosLinearesHa(esp), gM = dose*1000/mlin;
+      const box = document.getElementById('rg_res');
+      if(!(dose>0 && esp>0)){ box.innerHTML = `<div class="field-hint">Informe a dose e o espaçamento.</div>`; return; }
+      box.innerHTML = `
+        <div class="destaque"><span>Em ${fmt(metros,0)} m de linha devem cair</span><b>${fmtInt(gM*metros)} g</b><span>${fmt(gM,1)} g por metro</span></div>
+        <div class="passos">
+          <div><b>1.</b> 1 hectare = <b>10.000 m²</b></div>
+          <div><b>2.</b> Metros lineares por hectare = 10.000 ÷ ${fmt(esp/100,2)} m = <b>${fmtInt(mlin)} m</b></div>
+          <div><b>3.</b> ${fmt(dose,0)} kg = ${fmtInt(dose*1000)} g ÷ ${fmtInt(mlin)} m = <b>${fmt(gM,1)} g/m</b></div>
+          <div><b>4.</b> ${fmt(gM,1)} g × ${fmt(metros,0)} m = <b>${fmtInt(gM*metros)} g por linha</b></div>
+        </div>
+        <details style="margin-top:8px;"><summary class="field-hint" style="cursor:pointer;font-weight:700;">📏 Metros lineares por hectare em outros espaçamentos</summary>
+        <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Espaçamento</th><th>m lineares/ha</th><th>g/m</th><th>g em ${fmt(metros,0)} m</th></tr></thead>
+          <tbody>${Array.from(new Set([40,45,50,60,70,80,90,esp])).sort((a,b)=>a-b).map(e=>{ const ml=metrosLinearesHa(e), g=dose*1000/ml;
+            return `<tr ${e===esp?'style="background:var(--yellow-soft);font-weight:700;"':''}><td>${fmt(e,0)} cm</td><td>${fmtInt(ml)}</td><td>${fmt(g,1)}</td><td>${fmtInt(g*metros)}</td></tr>`; }).join('')}</tbody>
+        </table></div></details>`;
+    };
+    ['rg_dose','rg_esp','rg_metros'].forEach(id=>document.getElementById(id).addEventListener('input', calc));
+    calc();
+  },
+  coleta(){
+    const valores = STATE.coletaValores || (STATE.coletaValores = []);
+    const montarLinhas = ()=>{
+      const n = Math.max(1, Math.min(40, Math.round(ferrNum('cl_n')||1)));
+      document.getElementById('cl_linhas').innerHTML = Array.from({length:n},(_,i)=>`
+        <div class="field" style="margin:0;"><label>Linha ${i+1}</label><input type="number" step="any" inputmode="decimal" data-clinha="${i}" value="${valores[i]??''}" placeholder="g"></div>`).join('');
+      document.querySelectorAll('[data-clinha]').forEach(inp=>inp.addEventListener('input', ()=>{ valores[+inp.dataset.clinha] = inp.value; calc(); }));
+    };
+    const calc = ()=>{
+      const dose = ferrNum('rg_dose'), esp = ferrNum('rg_esp'), metros = ferrNum('rg_metros');
+      const n = Math.max(1, Math.min(40, Math.round(ferrNum('cl_n')||1)));
+      const pesos = valores.slice(0,n).map(v=>num(v)).map((v,i)=>({ i, v })).filter(x=>x.v>0);
+      const box = document.getElementById('cl_res');
+      const gEsperado = (dose>0&&esp>0&&metros>0) ? dose*1000/metrosLinearesHa(esp)*metros : NaN;
+      if(!pesos.length){ box.innerHTML = `<div class="field-hint" style="margin-top:8px;">Esperado por linha: <b>${!isNaN(gEsperado)?fmtInt(gEsperado)+' g':'—'}</b> em ${fmt(metros,0)} m. Digite o peso de cada linha.</div>`; return; }
+      const kgHaDe = g => g/metros/(esp/100)*10;
+      const vals = pesos.map(p=>p.v), m = media(vals), sd = desvioPadrao(vals, m), cv = vals.length>1 ? sd/m*100 : NaN;
+      const kgMedio = kgHaDe(m), difDose = dose>0 ? (kgMedio/dose-1)*100 : NaN;
+      const vCv = isNaN(cv) ? '' : cv<=10 ? veredito('ok', `Variação entre linhas <b>aceitável</b> (CV ${fmt(cv,1)}%).`)
+        : cv<=15 ? veredito('atencao', `Variação entre linhas <b>no limite</b> (CV ${fmt(cv,1)}%) — confira as linhas destacadas.`)
+        : veredito('ruim', `Variação entre linhas <b>não aceitável</b> (CV ${fmt(cv,1)}%) — revise dosadores (desgaste, entupimento, mangueiras, adubo empedrado).`);
+      const vDose = isNaN(difDose) ? '' : Math.abs(difDose)<=5 ? veredito('ok', `Média ${fmtInt(kgMedio)} kg/ha — dentro de ±5% da dose desejada.`)
+        : Math.abs(difDose)<=10 ? veredito('atencao', `Média ${fmtInt(kgMedio)} kg/ha — ${difDose>0?'acima':'abaixo'} ${fmt(Math.abs(difDose),1)}% da dose. Ajuste fino recomendado.`)
+        : veredito('ruim', `Média ${fmtInt(kgMedio)} kg/ha — ${difDose>0?'acima':'abaixo'} ${fmt(Math.abs(difDose),1)}% da dose. Regule a relação motora × movida.`);
+      box.innerHTML = `
+        ${resultadoHTML([[fmtInt(m)+' g','Média por linha (esperado '+(!isNaN(gEsperado)?fmtInt(gEsperado):'—')+' g)'],[fmtInt(kgMedio)+' kg/ha','Média por hectare'],[!isNaN(cv)?fmt(cv,1)+'%':'—','CV entre linhas'],[`${fmtInt(Math.min(...vals))}–${fmtInt(Math.max(...vals))} g`,'Menor – maior linha']])}
+        <div style="margin-top:10px;">${vDose}${vCv}</div>
+        <div class="table-scroll" style="margin-top:8px;"><table class="data-table">
+          <thead><tr><th>Linha</th><th>g</th><th>kg/ha</th><th>vs média</th></tr></thead>
+          <tbody>${pesos.map(p=>{ const d=(p.v/m-1)*100; const fora=Math.abs(d)>10;
+            return `<tr ${fora?'style="background:#FBE9E7;"':''}><td>${p.i+1}</td><td>${fmtInt(p.v)}</td><td>${fmtInt(kgHaDe(p.v))}</td><td style="color:${fora?'var(--danger)':'var(--ink)'};font-weight:${fora?700:400};">${d>=0?'+':''}${fmt(d,1)}%</td></tr>`; }).join('')}</tbody>
+        </table></div>
+        <div class="field-hint" style="margin-top:6px;">Referência: CV entre linhas até 10% = aceitável; 10–15% = limite; acima de 15% = distribuição desuniforme (critérios usuais em avaliação de distribuidores e dosadores de fertilizante, como os da norma ASABE S341). Linhas com mais de ±10% em relação à média ficam destacadas.</div>
+        ${!isNaN(difDose) && Math.abs(difDose)>5 ? `<button type="button" class="btn btn-sm btn-block" id="cl_irMotora" style="margin-top:8px;">⚙️ Acertar com motora × movida (${fmtInt(kgMedio)} → ${fmtInt(dose)} kg/ha)</button>` : ''}`;
+      const ir = document.getElementById('cl_irMotora');
+      if(ir) ir.addEventListener('click', ()=>{ STATE.ferrTool='motora'; renderFerramentas(); document.getElementById('rm_atual').value=Math.round(kgMedio); document.getElementById('rm_desej').value=Math.round(dose); document.getElementById('rm_atual').dispatchEvent(new Event('input')); window.scrollTo(0,0); });
+    };
+    document.getElementById('cl_n').addEventListener('input', ()=>{ montarLinhas(); calc(); });
+    ['rg_dose','rg_esp','rg_metros'].forEach(id=>document.getElementById(id).addEventListener('input', calc));
+    montarLinhas(); calc();
+  },
+  nutrientes(){
+    let cult = 'soja', cob = 'nao';
+    const preencherCoef = ()=>{ const c = COEF_NUTRIENTES[cult];
+      ['N','P2O5','K2O'].forEach(n=>{ document.getElementById('coef_ext_'+n).value = c.extracao[n]; document.getElementById('coef_exp_'+n).value = c.exportacao[n]; }); };
+    const calc = ()=>{
+      const f = parseFormulacao(document.getElementById('nu_form').value);
+      const dose = ferrNum('nu_dose'), prod = ferrNum('nu_prod');
+      const box = document.getElementById('nu_res');
+      if(!f.ok || !(dose>0)){ box.innerHTML = `<div class="field-hint">Informe a formulação (ex: 04-30-10) e a dose.</div>`; return; }
+      const base = { N:f.N*dose/100, P2O5:f.P2O5*dose/100, K2O:f.K2O*dose/100 };
+      let kCob = 0, txtCob = '';
+      if(cob==='sim'){
+        const sel = document.getElementById('nu_cobProd').value;
+        const pct = sel==='outro' ? ferrNum('nu_cobPct') : num(sel);
+        const dc = ferrNum('nu_cobDose');
+        kCob = (pct>0 && dc>0) ? dc*pct/100 : 0;
+        txtCob = `${fmt(dc,0)} kg/ha × ${fmt(pct,0)}% = ${fmt(kCob,0)} kg/ha de K₂O`;
+      }
+      const tot = { N:base.N, P2O5:base.P2O5, K2O:base.K2O+kCob };
+      const tHa = prod>0 ? prod*60/1000 : NaN;
+      const rot = { N:'N', P2O5:'P₂O₅', K2O:'K₂O' };
+      const linhas = ['N','P2O5','K2O'].map(n=>{
+        const exp = num(document.getElementById('coef_exp_'+n).value)*tHa, ext = num(document.getElementById('coef_ext_'+n).value)*tHa;
+        let sit, nivel;
+        if(n==='N' && cult==='soja'){ sit='Fixação biológica (inoculação) supre o N'; nivel='info'; }
+        else if(isNaN(exp)){ sit='—'; nivel='info'; }
+        else if(tot[n] >= ext){ sit='Supre a extração'; nivel='ok'; }
+        else if(tot[n] >= exp){ sit='Repõe a exportação'; nivel='ok'; }
+        else { sit=`Falta ${fmt(exp-tot[n],0)} kg/ha para repor`; nivel='ruim'; }
+        return { n, exp, ext, sit, nivel };
+      });
+      const k = linhas.find(l=>l.n==='K2O');
+      box.innerHTML = `
+        ${resultadoHTML([[`${fmt(base.N,0)} · ${fmt(base.P2O5,0)} · ${fmt(base.K2O,0)}`,'kg/ha de N · P₂O₅ · K₂O no plantio'],[cob==='sim'?fmt(kCob,0)+' kg/ha':'Não','K₂O em cobertura'],[fmt(tHa,1)+' t/ha','Produção esperada ('+fmt(prod,0)+' sc)']])}
+        ${cob==='sim'?`<div class="field-hint" style="margin-top:4px;">Cobertura: ${txtCob}. K₂O total = ${fmt(base.K2O,0)} + ${fmt(kCob,0)} = <b>${fmt(tot.K2O,0)} kg/ha</b>.</div>`:''}
+        <div class="table-scroll" style="margin-top:10px;"><table class="data-table">
+          <thead><tr><th>Nutriente</th><th>Aplicado</th><th>Sai nos grãos</th><th>Planta extrai</th><th>Situação</th></tr></thead>
+          <tbody>${linhas.map(l=>`<tr><td><b>${rot[l.n]}</b></td><td>${fmt(tot[l.n],0)}</td><td>${fmt(l.exp,0)}</td><td>${fmt(l.ext,0)}</td>
+            <td><span class="badge ${l.nivel==='ok'?'badge-colheita':l.nivel==='ruim'?'badge-danger':'badge-estande'}">${l.sit}</span></td></tr>`).join('')}</tbody>
+        </table></div>
+        <div style="margin-top:8px;">${k.nivel==='ruim'
+          ? veredito('ruim', `K₂O vai faltar: aplicado ${fmt(tot.K2O,0)} kg/ha para ${fmt(k.exp,0)} kg/ha que saem nos grãos.${cob==='nao'?' Considere cobertura com KCl.':''}`)
+          : veredito('ok', `K₂O ${cob==='sim'?'com a cobertura ':''}${k.sit.toLowerCase()} (${fmt(tot.K2O,0)} kg/ha aplicados).`)}</div>
+        <div class="field-hint" style="margin-top:6px;">kg/ha. "Sai nos grãos" é o mínimo para não empobrecer o solo (manutenção); a recomendação final depende da análise de solo.</div>`;
+    };
+    ligarChips('data-nucult', v=>{ cult=v; document.getElementById('nu_prod').value = PRODUT_PADRAO[v]; preencherCoef(); calc(); });
+    ligarChips('data-nucob', v=>{ cob=v; document.getElementById('nu_cobBox').style.display = v==='sim'?'':'none'; calc(); });
+    document.getElementById('nu_cobProd').addEventListener('change', e=>{ document.getElementById('nu_cobPctBox').style.display = e.target.value==='outro'?'':'none'; calc(); });
+    preencherCoef();
+    ['nu_form','nu_dose','nu_prod','nu_cobDose','nu_cobPct','coef_ext_N','coef_ext_P2O5','coef_ext_K2O','coef_exp_N','coef_exp_P2O5','coef_exp_K2O']
+      .forEach(id=>document.getElementById(id).addEventListener('input', calc));
+    calc();
+  },
+  motora(){
+    let tipo = 'adubo';
+    const calc = ()=>{
+      const mot = ferrNum('rm_mot'), mov = ferrNum('rm_mov'), atual = ferrNum('rm_atual'), desej = ferrNum('rm_desej');
+      const un = tipo==='adubo' ? 'kg/ha' : 'sem/m', casas = tipo==='adubo' ? 0 : 1;
+      const box = document.getElementById('rm_res');
+      if(!(mot>0&&mov>0&&atual>0&&desej>0)){ box.innerHTML = `<div class="field-hint">Preencha os quatro campos.</div>`; return; }
+      const rA = mot/mov, rN = rA*desej/atual;
+      const lerLista = id => Array.from(new Set(parseListaNumeros(document.getElementById(id).value.replace(/,/g,' ')).map(Math.round)));
+      const motoras = lerLista('rm_listMot'), movidas = lerLista('rm_listMov');
+      const combos = [];
+      motoras.forEach(a=>movidas.forEach(b=>{ const q = atual*(a/b)/rA; combos.push({ a, b, q, erro:(q/desej-1)*100, trocas:(a!==mot?1:0)+(b!==mov?1:0) }); }));
+      combos.sort((x,y)=>Math.abs(x.erro)-Math.abs(y.erro) || x.trocas-y.trocas);
+      const uma = combos.filter(c=>c.trocas===1)[0], top = combos.filter(c=>c.trocas>0).slice(0,5);
+      box.innerHTML = `
+        ${uma?`<div class="destaque"><span>Trocando só uma engrenagem</span><b>Motora ${uma.a} × Movida ${uma.b}</b><span>vai cair ≈ ${fmt(uma.q,casas)} ${un} (${uma.erro>=0?'+':''}${fmt(uma.erro,1)}%)</span></div>`:''}
+        <div class="passos"><div>Relação atual: ${mot} ÷ ${mov} = <b>${fmt(rA,3)}</b></div><div>Relação necessária: ${fmt(rA,3)} × ${fmt(desej,casas)} ÷ ${fmt(atual,casas)} = <b>${fmt(rN,3)}</b></div></div>
+        ${top.length?`<div class="section-title">Outras opções</div>
+        <div class="table-scroll"><table class="data-table"><thead><tr><th>Motora</th><th>Movida</th><th>Vai cair</th><th>Erro</th></tr></thead>
+          <tbody>${top.map(c=>`<tr><td><b>${c.a}</b></td><td><b>${c.b}</b></td><td>${fmt(c.q,casas)} ${un}</td><td style="color:${Math.abs(c.erro)<=3?'var(--green-dark)':'var(--danger)'};">${c.erro>=0?'+':''}${fmt(c.erro,1)}%</td></tr>`).join('')}</tbody></table></div>`:''}
+        <div class="field-hint" style="margin-top:6px;">Depois de trocar, faça nova coleta para confirmar.</div>`;
+    };
+    ligarChips('data-rmtipo', v=>{ tipo=v; document.getElementById('rm_lblA').textContent = v==='adubo'?'Está caindo (kg/ha)':'Está caindo (sementes/m)'; document.getElementById('rm_lblD').textContent = v==='adubo'?'Preciso que caia (kg/ha)':'Preciso que caia (sementes/m)'; calc(); });
+    ['rm_mot','rm_mov','rm_atual','rm_desej','rm_listMot','rm_listMov'].forEach(id=>document.getElementById(id).addEventListener('input', calc));
+    calc();
+  },
+  cv(){
+    let cult = 'soja';
+    const vals = STATE.cvValores || (STATE.cvValores = []);
+    const lista = ()=>{
+      document.getElementById('cv_lista').innerHTML = vals.length
+        ? vals.map((v,i)=>`<button type="button" class="chip-opt cv-chip" data-cvrm="${i}" title="Toque para apagar">${fmt(v, v%1?1:0)}</button>`).join('')
+        : '<span class="field-hint">Nenhuma medida ainda.</span>';
+      document.getElementById('cv_n').textContent = `${vals.length} medida(s)`;
+      document.querySelectorAll('[data-cvrm]').forEach(b=>b.addEventListener('click', ()=>{ vals.splice(+b.dataset.cvrm,1); lista(); calc(); }));
+    };
+    const adicionar = ()=>{
+      const inp = document.getElementById('cv_val');
+      // aceita várias de uma vez separadas por espaço, ";" ou "/" — a vírgula é decimal
+      const novos = String(inp.value).split(/[\s;\/]+/).map(x=>num(x)).filter(v=>!isNaN(v) && v>0);
+      if(!novos.length){ toast("Digite a distância em cm"); inp.focus(); return; }
+      vals.push(...novos); inp.value = ''; inp.focus(); lista(); calc();
+    };
+    const calc = ()=>{
+      const sem = ferrNum('cv_sem'), esp = ferrNum('cv_esp');
+      const d = vals.slice();
+      const box = document.getElementById('cv_res');
+      const xref = sem>0 ? 100/sem : NaN;
+      if(!(sem>0)){ box.innerHTML = `<div class="field-hint">Informe as sementes por metro da regulagem — é a partir delas que se calcula a distância ideal, as falhas e as duplas.</div>`; return; }
+      if(d.length<2){ box.innerHTML = resultadoHTML([[!isNaN(xref)?fmt(xref,1)+' cm':'—','Distância ideal entre plantas'],[sem>0&&esp>0?fmtInt(calcPopTeoricaHa(sem,esp))+'/ha':'—','População teórica']]) + `<div class="field-hint" style="margin-top:6px;">Adicione pelo menos 2 medidas para calcular o CV (o ideal é 20 ou mais).</div>`; return; }
+      const m = media(d), sd = desvioPadrao(d,m), cv = sd/m*100;
+      const duplos = d.filter(x=>x<0.5*xref).length, falhos = d.filter(x=>x>1.5*xref).length, aceit = d.length-duplos-falhos;
+      const pA = aceit/d.length*100, pD = duplos/d.length*100, pF = falhos/d.length*100;
+      const plM = 100/m, efic = sem>0 ? plM/sem*100 : NaN;
+      const nivelA = pA>=90?['ok','Ótimo']:pA>=75?['ok','Bom']:pA>=50?['atencao','Regular']:['ruim','Ruim'];
+      const nivel3 = (v, a, b)=> v<=a ? ['ok','Aceitável'] : v<=b ? ['atencao','Atenção'] : ['ruim','Ruim'];
+      const nF = nivel3(pF,5,10), nD = nivel3(pD,5,10), nCV = nivel3(cv,30,50);
+      const nE = isNaN(efic) ? null : efic>=90 ? ['ok','Aceitável'] : efic>=80 ? ['atencao','Atenção'] : ['ruim','Ruim'];
+      const badge = n => `<span class="badge ${n[0]==='ok'?'badge-colheita':n[0]==='atencao'?'badge-implantacao':'badge-danger'}">${n[0]==='ok'?'✅':n[0]==='atencao'?'⚠️':'❌'} ${n[1]}</span>`;
+      const tolItem = (nome, val, tol, n)=>`<div class="tol-item tol-${n[0]}"><div class="tol-top"><span>${nome}</span>${badge(n)}</div><b>${val}</b><small>Tolerância: ${tol}</small></div>`;
+      const geral = [nivelA,nF,nD,nCV].some(n=>n[0]==='ruim') ? 'ruim' : [nivelA,nF,nD,nCV].some(n=>n[0]==='atencao') ? 'atencao' : 'ok';
+      box.innerHTML = `
+        <div class="destaque"><span>CV das distâncias entre plantas</span><b>${fmt(cv,1)}%</b><span>${d.length} medidas · média ${fmt(m,1)} cm (ideal ${fmt(xref,1)} cm)</span></div>
+        ${veredito(geral, geral==='ok' ? 'Plantio <b>dentro do aceitável</b>.' : geral==='atencao' ? 'Plantio <b>no limite</b> — confira os itens em atenção.' : 'Plantio <b>fora do aceitável</b> — revise velocidade, disco/anel, vácuo e regulagem.')}
+        <div class="tol-list" style="margin-top:8px;">
+          ${tolItem('Espaçamentos aceitáveis', fmt(pA,0)+'%', '≥ 90% ótimo · 75–90% bom · 50–75% regular · &lt; 50% ruim', nivelA)}
+          ${tolItem('Falhas (&gt; '+fmt(1.5*xref,1)+' cm)', fmt(pF,0)+'%', 'até 5% aceitável · 5–10% atenção · &gt; 10% ruim', nF)}
+          ${tolItem('Duplas (&lt; '+fmt(0.5*xref,1)+' cm)', fmt(pD,0)+'%', 'até 5% aceitável · 5–10% atenção · &gt; 10% ruim', nD)}
+          ${tolItem('CV das distâncias', fmt(cv,1)+'%', 'até 30% aceitável · 30–50% atenção · &gt; 50% ruim', nCV)}
+          ${nE?tolItem('Plantas/m × sementes/m', fmt(plM,1)+' / '+fmt(sem,1)+' ('+fmt(efic,0)+'%)', '≥ 90% aceitável · 80–90% atenção · &lt; 80% ruim', nE):''}
+        </div>
+        <div class="stack-bar"><div style="width:${pA}%;background:var(--green);"></div><div style="width:${pD}%;background:#E0A800;"></div><div style="width:${pF}%;background:var(--danger);"></div></div>
+        <div class="hstack" style="gap:12px;flex-wrap:wrap;font-size:12px;margin-top:4px;">
+          <span><span class="dot" style="background:var(--green);"></span> Aceitáveis ${fmt(pA,0)}%</span>
+          <span><span class="dot" style="background:#E0A800;"></span> Duplas ${fmt(pD,0)}%</span>
+          <span><span class="dot" style="background:var(--danger);"></span> Falhas ${fmt(pF,0)}%</span></div>
+        ${resultadoHTML([[fmt(plM,1)+' pl/m','Plantas por metro'],[esp>0?fmtInt(plM*10000/(esp/100))+'/ha':'—','População estimada']])}
+        <div class="field-hint" style="margin-top:6px;">Aceitáveis, falhas e duplas pelo critério de Kurachi et al. (1989): aceitável entre 0,5 e 1,5 × a distância ideal. As faixas de falhas, duplas, CV e plantas/m são referências práticas de campo para regulagem.${cult==='milho'?' No milho, falhas e duplas pesam mais — busque ≥ 90% de aceitáveis.':''}${d.length<20?' <b>Faça pelo menos 20 medidas para um resultado confiável.</b>':''}</div>`;
+    };
+    ligarChips('data-cvcult', v=>{ cult=v; document.getElementById('cv_sem').value = SEMENTES_PADRAO[v]; document.getElementById('cv_esp').value = v==='milho'?50:45; calc(); });
+    ['cv_sem','cv_esp'].forEach(id=>document.getElementById(id).addEventListener('input', calc));
+    document.getElementById('cv_add').addEventListener('click', adicionar);
+    document.getElementById('cv_val').addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); adicionar(); } });
+    document.getElementById('cv_limpar').addEventListener('click', ()=>{ if(vals.length && confirm('Apagar todas as medidas?')){ vals.length = 0; lista(); calc(); } });
+    lista(); calc();
+  },
+  fontes(){
+    const LS = 'agrigon_precos_adubo';
+    let salvo = {}; try{ salvo = JSON.parse(localStorage.getItem(LS)||'{}'); }catch(e){}
+    let cult = 'soja', base = 'export';
+    // garantias padrão (N-P2O5-K2O) — editáveis; S e Ca só informativos
+    const FONTES = [
+      { k:'map', nome:'MAP', form:'11-52-00', extra:'' },
+      { k:'dap', nome:'DAP', form:'18-46-00', extra:'' },
+      { k:'ss',  nome:'Superfosfato simples', form:'00-18-00', extra:'+ ~10% S e ~18% Ca' },
+      { k:'st',  nome:'Superfosfato triplo', form:'00-41-00', extra:'+ ~10% Ca' },
+      { k:'f1',  nome:'Formulado 1', form:'04-30-10', extra:'' },
+      { k:'f2',  nome:'Formulado 2', form:'02-20-20', extra:'' },
+      { k:'f3',  nome:'Formulado 3', form:'', extra:'' }
+    ];
+    const box = document.getElementById('fo_fontes');
+    box.innerHTML = FONTES.map(f=>`
+      <div class="fonte-row">
+        <input class="fo-nome" data-fonome="${f.k}" value="${esc(salvo[f.k+'_nome']||f.nome)}" ${f.k.startsWith('f')?'':'readonly'}>
+        <input class="fo-form" data-foform="${f.k}" value="${esc(salvo[f.k+'_form']??f.form)}" placeholder="N-P-K" inputmode="decimal">
+        <input class="fo-preco" data-fopreco="${f.k}" value="${esc(salvo[f.k]||'')}" placeholder="R$/t" type="number" inputmode="decimal">
+      </div>${f.extra?`<div class="field-hint" style="margin:-2px 0 4px;">${f.extra}</div>`:''}`).join('');
+    const salvar = ()=>{ const o = {};
+      FONTES.forEach(f=>{ o[f.k] = document.querySelector(`[data-fopreco="${f.k}"]`).value; o[f.k+'_form'] = document.querySelector(`[data-foform="${f.k}"]`).value; o[f.k+'_nome'] = document.querySelector(`[data-fonome="${f.k}"]`).value; });
+      o.kcl = document.getElementById('fo_kcl').value; o.saca = document.getElementById('fo_saca').value;
+      try{ localStorage.setItem(LS, JSON.stringify(o)); }catch(e){} };
+    document.getElementById('fo_kcl').value = salvo.kcl || '';
+    document.getElementById('fo_saca').value = salvo.saca || '';
+    const calc = ()=>{
+      salvar();
+      const prod = ferrNum('fo_prod'), tHa = prod>0 ? prod*60/1000 : NaN;
+      const c = COEF_NUTRIENTES[cult];
+      const nP = base==='export' ? c.exportacao.P2O5*tHa : ferrNum('fo_p');
+      const nK = base==='export' ? c.exportacao.K2O*tHa : ferrNum('fo_k');
+      document.getElementById('fo_manBox').style.display = base==='manual' ? '' : 'none';
+      const pKcl = ferrNum('fo_kcl'), saca = ferrNum('fo_saca');
+      const res = document.getElementById('fo_res');
+      if(!(nP>0)){ res.innerHTML = `<div class="field-hint">Informe a produtividade esperada (ou a dose de P₂O₅).</div>`; return; }
+      const progs = [];
+      FONTES.forEach(f=>{
+        const g = parseFormulacao(document.querySelector(`[data-foform="${f.k}"]`).value);
+        const preco = num(document.querySelector(`[data-fopreco="${f.k}"]`).value);
+        const nome = document.querySelector(`[data-fonome="${f.k}"]`).value || f.nome;
+        if(!g.ok || !(g.P2O5>0)) return;
+        const dose = nP/(g.P2O5/100);
+        const kEntregue = dose*g.K2O/100, kFalta = Math.max(0, (nK||0) - kEntregue);
+        const doseKcl = kFalta>0 ? kFalta/0.60 : 0;
+        const custo = (preco>0 ? dose*preco/1000 : NaN) + (doseKcl>0 ? (pKcl>0 ? doseKcl*pKcl/1000 : NaN) : 0);
+        progs.push({ nome, form: document.querySelector(`[data-foform="${f.k}"]`).value, dose, doseKcl, n: dose*g.N/100, p: nP, k: kEntregue + doseKcl*0.6,
+          custo, rsP: preco>0 ? preco/1000/(g.P2O5/100) : NaN, extra:f.extra, semPreco: !(preco>0) || (doseKcl>0 && !(pKcl>0)) });
+      });
+      const comPreco = progs.filter(p=>!isNaN(p.custo)).sort((a,b)=>a.custo-b.custo);
+      const semPreco = progs.filter(p=>isNaN(p.custo));
+      const melhor = comPreco[0];
+      res.innerHTML = `
+        <div class="passos">Necessidade para ${fmt(prod,0)} sc/ha (${fmt(tHa,1)} t/ha): <b>${fmtInt(nP)} kg/ha de P₂O₅</b> e <b>${fmtInt(nK||0)} kg/ha de K₂O</b> ${base==='export'?'(reposição do que sai nos grãos)':'(dose informada)'}</div>
+        ${melhor ? `<div class="destaque"><span>Mais barato para esta produção</span><b>${esc(melhor.nome)}${melhor.doseKcl>0?' + KCl':''}</b><span>R$ ${fmt(melhor.custo,2)}/ha${saca>0?` · ${fmt(melhor.custo/saca,2)} sc/ha`:''}${prod>0?` · R$ ${fmt(melhor.custo/prod,2)} por saca produzida`:''}</span></div>` : `<div class="field-hint" style="margin:8px 0;">Preencha os preços (R$/t) para comparar o custo.</div>`}
+        <div class="tol-list">${comPreco.concat(semPreco).map((p,i)=>`<div class="tol-item ${p===melhor?'tol-ok':''}">
+          <div class="tol-top"><span>${p===melhor?'🏆 ':(isNaN(p.custo)?'':(i+1)+'º ')}<b style="display:inline;font-size:14px;">${esc(p.nome)}</b> <span style="color:var(--ink-soft);">${esc(p.form)}</span>${p.doseKcl>0?' + KCl':''}</span>
+            <span style="font-weight:800;white-space:nowrap;">${isNaN(p.custo)?'<span class="field-hint">sem preço</span>':'R$ '+fmt(p.custo,2)+'/ha'}</span></div>
+          <small>Dose: <b style="display:inline;font-size:12px;">${fmtInt(p.dose)} kg/ha</b>${p.doseKcl>0?` + <b style="display:inline;font-size:12px;">${fmtInt(p.doseKcl)} kg/ha KCl</b>`:''} · entrega N ${fmtInt(p.n)} · P₂O₅ ${fmtInt(p.p)} · K₂O ${fmtInt(p.k)}</small>
+          <small>${isNaN(p.rsP)?'':'R$ '+fmt(p.rsP,2)+' por kg de P₂O₅'}${!isNaN(p.custo)&&saca>0?' · '+fmt(p.custo/saca,2)+' sc/ha':''}${!isNaN(p.custo)&&melhor&&p!==melhor?` · <b style="display:inline;font-size:12px;color:var(--danger);">+ R$ ${fmt(p.custo-melhor.custo,2)}/ha</b> que o melhor`:''}</small>
+        </div>`).join('')}</div>
+        <div class="field-hint" style="margin-top:6px;">A dose de cada fonte é calculada para entregar o P₂O₅ necessário; o K₂O que faltar é completado com KCl (60% K₂O). Formulados saem numa única aplicação; fontes simples + KCl precisam de mistura ou duas operações. O superfosfato simples também fornece enxofre e cálcio, e MAP/DAP fornecem nitrogênio — considere isso na escolha. Preços ficam salvos neste celular.</div>`;
+    };
+    ligarChips('data-focult', v=>{ cult=v; document.getElementById('fo_prod').value = PRODUT_PADRAO[v]; calc(); });
+    ligarChips('data-fobase', v=>{ base=v; calc(); });
+    document.querySelectorAll('#ferrCorpo input').forEach(el=>el.addEventListener('input', calc));
+    calc();
+  },
+  pulverizador(){
+    const valores = STATE.bicosValores || (STATE.bicosValores = []);
+    let qAlvo = NaN;
+    const calc = ()=>{
+      const taxa = ferrNum('pv_taxa'), vel = ferrNum('pv_vel'), esp = ferrNum('pv_esp'), tanque = ferrNum('pv_tanque');
+      qAlvo = (taxa>0&&vel>0&&esp>0) ? taxa*vel*(esp/100)/600 : NaN;
+      const seg = ferrNum('pv_seg');
+      document.getElementById('pv_res').innerHTML = `
+        <div class="destaque"><span>Cada bico deve soltar</span><b>${!isNaN(qAlvo)?fmt(qAlvo,2)+' L/min':'—'}</b><span>${!isNaN(qAlvo)&&seg>0?fmtInt(qAlvo*1000*seg/60)+' mL em '+fmt(seg,0)+' s':''}</span></div>
+        ${resultadoHTML([[tanque>0&&taxa>0?fmt(tanque/taxa,1)+' ha':'—','Área por tanque']])}
+        <div class="field-hint" style="margin-top:6px;">Vazão = taxa × velocidade × espaçamento (m) ÷ 600.</div>`;
+      calcBicos();
+    };
+    const montarBicos = ()=>{
+      const n = Math.max(1, Math.min(60, Math.round(ferrNum('pv_n')||1)));
+      document.getElementById('pv_bicos').innerHTML = Array.from({length:n},(_,i)=>`
+        <div class="field" style="margin:0;"><label>Bico ${i+1}</label><input type="number" step="any" inputmode="decimal" data-bico="${i}" value="${valores[i]??''}" placeholder="mL"></div>`).join('');
+      document.querySelectorAll('[data-bico]').forEach(inp=>inp.addEventListener('input', ()=>{ valores[+inp.dataset.bico] = inp.value; calcBicos(); }));
+    };
+    const calcBicos = ()=>{
+      const n = Math.max(1, Math.min(60, Math.round(ferrNum('pv_n')||1)));
+      const seg = ferrNum('pv_seg'), vel = ferrNum('pv_vel'), esp = ferrNum('pv_esp'), taxa = ferrNum('pv_taxa');
+      const box = document.getElementById('pv_res2');
+      const b = valores.slice(0,n).map((v,i)=>({ i, ml:num(v) })).filter(x=>x.ml>0);
+      if(!b.length || !(seg>0)){ box.innerHTML = `<div class="field-hint" style="margin-top:6px;">Colete cada bico no mesmo tempo e digite o volume (mL).</div>`; return; }
+      b.forEach(x=>{ x.q = (x.ml/1000)/(seg/60); });
+      const qs = b.map(x=>x.q), m = media(qs), sd = desvioPadrao(qs,m), cv = qs.length>1 ? sd/m*100 : NaN;
+      const taxaReal = (vel>0&&esp>0) ? m*600/(vel*(esp/100)) : NaN;
+      const difTaxa = taxa>0 && !isNaN(taxaReal) ? (taxaReal/taxa-1)*100 : NaN;
+      const ref = !isNaN(qAlvo) ? qAlvo : m;
+      const trocar = b.filter(x=>Math.abs(x.q/ref-1)>0.10);
+      box.innerHTML = `
+        ${resultadoHTML([[fmt(m,2)+' L/min','Média por bico'],[!isNaN(cv)?fmt(cv,1)+'%':'—','CV entre bicos'],[!isNaN(taxaReal)?fmtInt(taxaReal)+' L/ha':'—','Taxa real aplicada'],[`${trocar.length} de ${b.length}`,'Bicos fora de ±10%']])}
+        <div style="margin-top:8px;">
+          ${isNaN(cv)?'':cv<=10?veredito('ok',`Variação entre bicos <b>aceitável</b> (CV ${fmt(cv,1)}%).`):veredito('ruim',`Variação entre bicos <b>não aceitável</b> (CV ${fmt(cv,1)}%) — revise pontas, filtros e pressão.`)}
+          ${trocar.length?veredito('ruim',`Trocar ou limpar ponta(s): <b>${trocar.map(x=>'bico '+(x.i+1)).join(', ')}</b> (mais de 10% de diferença da vazão ${!isNaN(qAlvo)?'desejada':'média'}).`):veredito('ok','Todos os bicos dentro de ±10%.')}
+          ${!isNaN(difTaxa)?(Math.abs(difTaxa)<=5?veredito('ok',`Taxa real ${fmtInt(taxaReal)} L/ha — dentro de ±5% do desejado.`):veredito('atencao',`Taxa real ${fmtInt(taxaReal)} L/ha — ${difTaxa>0?'+':''}${fmt(difTaxa,1)}% do desejado: ajuste pressão ou velocidade.`)):''}
+        </div>
+        <div class="table-scroll" style="margin-top:6px;"><table class="data-table">
+          <thead><tr><th>Bico</th><th>mL</th><th>L/min</th><th>vs ${!isNaN(qAlvo)?'desejada':'média'}</th></tr></thead>
+          <tbody>${b.map(x=>{ const d=(x.q/ref-1)*100, fora=Math.abs(d)>10; return `<tr ${fora?'style="background:#FBE9E7;"':''}><td>${x.i+1}</td><td>${fmtInt(x.ml)}</td><td>${fmt(x.q,2)}</td><td style="color:${fora?'var(--danger)':'var(--ink)'};font-weight:${fora?700:400};">${d>=0?'+':''}${fmt(d,1)}%</td></tr>`; }).join('')}</tbody>
+        </table></div>
+        <div class="field-hint" style="margin-top:6px;">Referência usual em calibração: ponta com vazão mais de 10% diferente da nominal (ou da média da barra) deve ser trocada; CV entre bicos até 10% indica barra uniforme.</div>`;
+    };
+    document.getElementById('pv_n').addEventListener('input', ()=>{ montarBicos(); calcBicos(); });
+    ['pv_taxa','pv_vel','pv_esp','pv_tanque','pv_seg'].forEach(id=>document.getElementById(id).addEventListener('input', calc));
+    montarBicos(); calc();
+  },
+  adubo(){ FERR_WIRE.regulagem(); FERR_WIRE.coleta(); },
+  calagem(){
+    let metodo = 'v';
+    const calc = ()=>{
+      const prnt = ferrNum('ca_prnt'), prof = ferrNum('ca_prof'), area = ferrNum('ca_area');
+      const fator = (prnt>0 ? 100/prnt : NaN) * (prof>0 ? prof/20 : 1);
+      let nc = NaN, conta = '';
+      if(metodo==='v'){
+        const T = ferrNum('ca_T'), v1 = ferrNum('ca_V1');
+        const sel = document.getElementById('ca_V2sel').value;
+        const v2 = sel==='outro' ? ferrNum('ca_V2') : num(sel);
+        document.getElementById('ca_V2box').style.display = sel==='outro' ? '' : 'none';
+        if(T>0 && !isNaN(v1) && v2>0){ const base = (v2-v1)*T/100; nc = base*fator;
+          conta = `NC = (V2 − V1) × T ÷ 100 × (100 ÷ PRNT) × (prof. ÷ 20) = (${fmt(v2,0)} − ${fmt(v1,0)}) × ${fmt(T,2)} ÷ 100 × ${fmt(100/prnt,2)} × ${fmt(prof/20,2)}`; }
+      } else {
+        const al = ferrNum('ca_Al'), cam = ferrNum('ca_CaMg'), arg = ferrNum('ca_arg');
+        const Y = arg<15 ? 1 : arg<=35 ? 2 : arg<=60 ? 3 : 4;
+        if(!isNaN(al) && !isNaN(cam) && arg>0){ const base = Y*al + Math.max(0, 2-cam); nc = base*fator;
+          conta = `NC = Y × Al + (2 − (Ca+Mg)) = ${Y} × ${fmt(al,2)} + ${fmt(Math.max(0,2-cam),2)} · Y = ${Y} (${fmt(arg,0)}% de argila) · × (100 ÷ PRNT) × (prof. ÷ 20)`; }
+      }
+      const mg = ferrNum('ca_Mg');
+      const box = document.getElementById('ca_res');
+      if(isNaN(nc)){ box.innerHTML = `<div class="field-hint">Preencha os dados da análise de solo (camada 0–20 cm).</div>`; }
+      else if(nc<=0.05){ box.innerHTML = veredito('ok','<b>Não precisa de calcário</b> — a análise já atende a meta.'); }
+      else box.innerHTML = `
+        <div class="destaque"><span>Calcário com PRNT ${fmt(prnt,0)}%</span><b>${fmt(nc,2)} t/ha</b><span>${area>0?`${fmt(nc*area,1)} t para ${fmt(area,1)} ha`:''}</span></div>
+        <div class="passos" style="font-size:12px;">${conta}</div>
+        ${!isNaN(mg) ? (mg<0.5 ? veredito('atencao',`Mg baixo (${fmt(mg,2)} cmolc/dm³) — prefira calcário <b>dolomítico</b>.`) : veredito('ok',`Mg ${fmt(mg,2)} cmolc/dm³ — calcário calcítico ou magnesiano pode ser usado.`)) : ''}`;
+      // Gessagem (camada 20–40 cm) — Embrapa Cerrados
+      const gCa = ferrNum('ge_Ca'), gAl = ferrNum('ge_Al'), gM = ferrNum('ge_m'), gArg = ferrNum('ge_arg');
+      const motivos = [];
+      if(!isNaN(gCa) && gCa<=0.5) motivos.push(`Ca ≤ 0,5 cmolc/dm³ (${fmt(gCa,2)})`);
+      if(!isNaN(gAl) && gAl>0.5) motivos.push(`Al > 0,5 cmolc/dm³ (${fmt(gAl,2)})`);
+      if(!isNaN(gM) && gM>20) motivos.push(`saturação por Al > 20% (${fmt(gM,0)}%)`);
+      const boxG = document.getElementById('ge_res');
+      if(isNaN(gCa) && isNaN(gAl) && isNaN(gM)){ boxG.innerHTML = `<div class="field-hint">Preencha a análise da camada 20–40 cm.</div>`; return; }
+      if(!motivos.length){ boxG.innerHTML = veredito('ok','<b>Gessagem não indicada</b> — subsuperfície sem limitação de Ca/Al pelos critérios.'); return; }
+      const ng = gArg>0 ? 50*gArg : NaN;
+      boxG.innerHTML = `${veredito('atencao',`<b>Gessagem indicada:</b> ${motivos.join('; ')}.`)}
+        ${!isNaN(ng)?`<div class="destaque"><span>Gesso agrícola (culturas anuais)</span><b>${fmtInt(ng)} kg/ha</b><span>${area>0?`${fmt(ng*area/1000,1)} t para ${fmt(area,1)} ha · `:''}50 × ${fmt(gArg,0)}% de argila</span></div>`:`<div class="field-hint">Informe a argila (%) para calcular a dose.</div>`}`;
+    };
+    ligarChips('data-cametodo', v=>{ metodo=v; document.getElementById('ca_boxV').style.display = v==='v'?'':'none'; document.getElementById('ca_boxAl').style.display = v==='al'?'':'none'; calc(); });
+    document.querySelectorAll('#ferrCorpo input, #ferrCorpo select').forEach(el=>el.addEventListener('input', calc));
+    document.getElementById('ca_V2sel').addEventListener('change', calc);
+    calc();
+  }
+
+};
+/* ---------------------------------------------------------------
+   12b) GUIA DE IDENTIFICAÇÃO DE DOENÇAS DA SOJA (por sintomas)
+   Apoio visual de campo — não substitui a confirmação com lupa ou
+   laboratório de fitopatologia. Descrições baseadas na literatura
+   técnica usual (Embrapa Soja e manuais de fitopatologia).
+------------------------------------------------------------------*/
+const SINTOMAS = [
+  { k:"pustulas",  t:"Pontinhos/pústulas na face de baixo da folha" },
+  { k:"halo",      t:"Manchas marrons com halo amarelo" },
+  { k:"aneis",     t:"Manchas com anéis concêntricos (tipo alvo)" },
+  { k:"baixeiro",  t:"Amarelecimento e queda de folhas começando no baixeiro" },
+  { k:"po",        t:"Pó branco sobre folhas e hastes" },
+  { k:"algodao",   t:"Mofo branco algodonoso + grãos pretos (escleródios)" },
+  { k:"face_inf_cinza", t:"Mancha amarelada em cima e mofo acinzentado embaixo da folha" },
+  { k:"purpura",   t:"Folhas de cima bronzeadas/arroxeadas; semente com mancha roxa" },
+  { k:"olho",      t:"Manchas pequenas com centro cinza e borda avermelhada" },
+  { k:"angular",   t:"Lesões angulares encharcadas, limitadas pelas nervuras" },
+  { k:"haste",     t:"Lesões escuras em haste, pecíolo ou vagem" },
+  { k:"mela",      t:"Folhas grudadas umas nas outras com teia marrom" },
+  { k:"murcha",    t:"Plantas murchando/morrendo, podridão na base ou raiz" },
+  { k:"reboleira", t:"Plantas menores e amarelas em reboleiras" }
+];
+const DOENCAS_SOJA = [
+  { k:"ferrugem", nome:"Ferrugem-asiática", agente:"Phakopsora pachyrhizi", s:["pustulas","baixeiro","halo"],
+    sint:"Lesões pequenas castanhas a castanho-avermelhadas; na face de baixo da folha aparecem as urédias (pústulas em relevo, liberando pó claro — vistas com lupa de 20x). Começa no terço inferior e sobe; causa amarelecimento e desfolha precoce.",
+    cond:"Molhamento foliar prolongado (orvalho/chuva) e temperaturas amenas a quentes (≈18–26 °C)." },
+  { k:"mancha_alvo", nome:"Mancha-alvo", agente:"Corynespora cassiicola", s:["aneis","halo","haste","baixeiro"],
+    sint:"Manchas arredondadas castanhas com anéis concêntricos e halo amarelado, de poucos mm até 2 cm; pode atingir hastes e vagens e causar desfolha.",
+    cond:"Alta umidade relativa e chuvas frequentes; favorecida por cultivares suscetíveis e monocultura." },
+  { k:"oidio", nome:"Oídio", agente:"Erysiphe diffusa", s:["po"],
+    sint:"Camada fina de pó branco-acinzentado (micélio e esporos) na face de cima das folhas, hastes e vagens; folhas podem amarelar e cair.",
+    cond:"Temperaturas amenas (≈18–24 °C) e umidade relativa baixa a moderada — comum em períodos secos." },
+  { k:"mofo_branco", nome:"Mofo-branco", agente:"Sclerotinia sclerotiorum", s:["algodao","haste","murcha"],
+    sint:"Lesões encharcadas em hastes, ramos e vagens que se cobrem de micélio branco algodonoso; depois surgem escleródios pretos (parecem fezes de rato) por fora e dentro da haste. Plantas murcham e secam.",
+    cond:"Floração com clima ameno e úmido, lavoura fechada; áreas com histórico de escleródios no solo." },
+  { k:"antracnose", nome:"Antracnose", agente:"Colletotrichum truncatum", s:["haste"],
+    sint:"Manchas escuras e deprimidas em hastes, pecíolos e vagens, com pontuações pretas (acérvulos); vagens retorcidas ou chochas, nervuras escurecidas.",
+    cond:"Calor e chuvas frequentes; sementes infectadas e população alta favorecem." },
+  { k:"cercospora", nome:"Crestamento foliar de Cercospora / mancha-púrpura", agente:"Cercospora kikuchii", s:["purpura"],
+    sint:"Folhas do terço superior com aspecto bronzeado ou arroxeado (crestamento), podendo cair no fim do ciclo; sementes com mancha púrpura.",
+    cond:"Temperaturas altas e chuva na fase de enchimento de grãos (doença de final de ciclo)." },
+  { k:"septoria", nome:"Mancha-parda (septoriose)", agente:"Septoria glycines", s:["halo","baixeiro"],
+    sint:"Pequenas manchas angulares castanho-avermelhadas com halo amarelo nas folhas de baixo; amarelecimento e desfolha do baixeiro.",
+    cond:"Calor e umidade; comum desde as fases iniciais e no fim do ciclo (doença de final de ciclo)." },
+  { k:"olho_ra", nome:"Mancha olho-de-rã", agente:"Cercospora sojina", s:["olho"],
+    sint:"Manchas pequenas e arredondadas com centro cinza-claro e borda castanho-avermelhada bem definida; pode atingir vagens e sementes.",
+    cond:"Clima quente e úmido; cultivares suscetíveis (a maioria das atuais é resistente)." },
+  { k:"mildio", nome:"Míldio", agente:"Peronospora manshurica", s:["face_inf_cinza"],
+    sint:"Manchas verde-claras a amareladas na face de cima da folha; na face de baixo, mofo acinzentado (esporulação) correspondente à mancha.",
+    cond:"Temperaturas amenas e alta umidade, geralmente no início do ciclo." },
+  { k:"crestamento_bact", nome:"Crestamento bacteriano", agente:"Pseudomonas savastanoi pv. glycinea", s:["angular","halo"],
+    sint:"Lesões pequenas, angulares e encharcadas que secam e ficam castanhas com halo amarelo; folhas podem rasgar.",
+    cond:"Clima ameno e chuvoso, chuva com vento." },
+  { k:"pustula_bact", nome:"Pústula bacteriana", agente:"Xanthomonas axonopodis pv. glycines", s:["angular","pustulas","halo"],
+    sint:"Pequena pústula elevada no centro da lesão (sem pó de esporos — diferente da ferrugem), com halo amarelo; lesões podem coalescer.",
+    cond:"Calor e chuvas." },
+  { k:"cancro", nome:"Cancro-da-haste", agente:"Diaporthe spp.", s:["haste","murcha"],
+    sint:"Lesões castanho-avermelhadas na haste, geralmente partindo de um nó, que evoluem para cancro escuro; folhas com clorose entre as nervuras e plantas mortas com folhas presas.",
+    cond:"Chuvas frequentes no início do ciclo; restos culturais e sementes infectadas." },
+  { k:"rizoctonia", nome:"Mela (rizoctoniose aérea)", agente:"Rhizoctonia solani", s:["mela","murcha"],
+    sint:"Manchas encharcadas pardas nas folhas, que se grudam umas nas outras por uma teia de micélio castanho; também tombamento e podridão no colo de plântulas.",
+    cond:"Calor intenso e alta umidade, lavoura fechada." },
+  { k:"carvao", nome:"Podridão-de-carvão", agente:"Macrophomina phaseolina", s:["murcha","reboleira"],
+    sint:"Plantas murcham e morrem em reboleiras, principalmente em veranicos; raiz e base da haste com tecido acinzentado e pontuações pretas (microescleródios) ao raspar.",
+    cond:"Seca e calor, solo compactado." },
+  { k:"nematoides", nome:"Nematoides (galhas, cisto, lesões)", agente:"Meloidogyne spp., Heterodera glycines, Pratylenchus brachyurus", s:["reboleira","baixeiro"],
+    sint:"Reboleiras de plantas menores e amareladas. Raízes com galhas (Meloidogyne), com pequenos cistos brancos a amarelados (H. glycines) ou escurecidas com lesões (Pratylenchus).",
+    cond:"Solos arenosos e sucessão de hospedeiros favorecem. Confirmação somente por análise nematológica de solo/raiz em laboratório." }
+];
+function nomeDoenca(k){ return DOENCAS_SOJA.find(d=>d.k===k)?.nome || k; }
+// Ocorrências gravadas; dados antigos (só "doencas") viram ocorrências confirmadas sem grau.
+function diagnosticosDoMaterial(san){
+  san = san || {};
+  if(Array.isArray(san.diagnosticos)) return san.diagnosticos.map(d=>({ ...d }));
+  return (san.doencas||[]).map(k=>({ id:uid(), cat:'doenca', item:k, status:'confirmada', grau:null, obs:'', data:san.data||'' }));
+}
+
+/* ---- PRAGAS (foco soja; níveis de ação do MIP-Soja/Embrapa quando consolidados) ---- */
+const PRAGAS = [
+  { k:"lagarta_soja", nome:"Lagarta-da-soja", agente:"Anticarsia gemmatalis", tags:["lagarta"],
+    ident:"Lagarta verde (fica escura em alta população) com listras brancas longitudinais no dorso; 4 pares de falsas pernas no abdome + 1 no final — anda sem 'medir palmo'. Chega a 4–5 cm e se agita forte quando tocada.",
+    dano:"Desfolha: come a folha inteira, inclusive as nervuras quando grande.",
+    acao:"Pano-de-batida. Nível de ação para desfolhadoras: 30% de desfolha no vegetativo ou 15% no reprodutivo." },
+  { k:"falsa_medideira", nome:"Lagarta falsa-medideira", agente:"Chrysodeixis includens", tags:["lagarta"],
+    ident:"Verde-clara, mais fina na parte da frente, com linhas brancas finas; só 2 pares de falsas pernas no abdome + 1 no final — anda 'medindo palmo' (arqueando o corpo).",
+    dano:"Raspa a folha e deixa as nervuras (aspecto rendado); fica no terço inferior e médio, onde o produto chega menos.",
+    acao:"Pano-de-batida e % de desfolha (30% vegetativo / 15% reprodutivo)." },
+  { k:"helicoverpa", nome:"Helicoverpa", agente:"Helicoverpa armigera", tags:["lagarta"],
+    ident:"Cor muito variável (verde, marrom, amarelada) com faixas laterais claras; pele de aspecto rugoso com pelos; tubérculos escuros no dorso dos primeiros segmentos do abdome (formando uma 'sela').",
+    dano:"Ataca brotos, flores e principalmente vagens e grãos.",
+    acao:"Monitorar ponteiros e vagens além do pano-de-batida; atenção maior em soja não Bt." },
+  { k:"spodoptera", nome:"Lagartas Spodoptera", agente:"Spodoptera frugiperda, S. eridania, S. cosmioides", tags:["lagarta","milho"],
+    ident:"Lagartas escuras/marrons com faixas. S. frugiperda: 'Y' invertido claro na cabeça e 4 pontos escuros em quadrado no penúltimo segmento. S. eridania e S. cosmioides: manchas escuras triangulares nas laterais.",
+    dano:"Desfolha e ataque a vagens; a soja Bt de primeira geração não controla Spodoptera. No milho, é a lagarta-do-cartucho.",
+    acao:"Pano-de-batida e inspeção de vagens; no milho, % de plantas com cartucho raspado." },
+  { k:"percevejo_marrom", nome:"Percevejo-marrom", agente:"Euschistus heros", tags:["percevejo"],
+    ident:"Adulto marrom (~11 mm) com um 'espinho' de cada lado do pronoto e uma meia-lua clara na ponta do escutelo. Ninfas acinzentadas/marrons.",
+    dano:"Suga vagens e grãos: grãos chochos, manchados e menores, retenção foliar (haste verde) e perda de qualidade de semente.",
+    acao:"Pano-de-batida de R3 a R7. Nível de ação: 2 percevejos (adultos ou ninfas > 0,5 cm) por metro para grão; 1 por metro para semente." },
+  { k:"percevejo_pequeno", nome:"Percevejo-verde-pequeno", agente:"Piezodorus guildinii", tags:["percevejo"],
+    ident:"Verde-claro (~10 mm), menor e mais estreito que o percevejo-verde, geralmente com uma faixa transversal avermelhada/marrom no pronoto.",
+    dano:"É o percevejo que causa maior dano por indivíduo aos grãos.",
+    acao:"Mesmo nível dos percevejos: 2/m (grão) ou 1/m (semente)." },
+  { k:"percevejo_verde", nome:"Percevejo-verde", agente:"Nezara viridula", tags:["percevejo"],
+    ident:"Verde uniforme e maior (~15 mm), com 3 pontinhos claros na base do escutelo.",
+    dano:"Suga vagens e grãos (mesmo tipo de dano do marrom).",
+    acao:"2/m (grão) ou 1/m (semente)." },
+  { k:"barriga_verde", nome:"Percevejo barriga-verde", agente:"Dichelops melacanthus", tags:["percevejo","milho"],
+    ident:"Marrom por cima e abdome verde por baixo; espinhos pontudos nas laterais do pronoto.",
+    dano:"Na soja, ataca vagens no fim do ciclo; o maior problema é no milho safrinha em sequência, sugando plântulas (folhas furadas e plantas perfilhadas/encharutadas).",
+    acao:"Atenção à população no fim da soja e na palhada antes do plantio do milho." },
+  { k:"mosca_branca", nome:"Mosca-branca", agente:"Bemisia tabaci", tags:["sugador"],
+    ident:"Adultos minúsculos (~1 mm), brancos, que voam ao balançar a planta; ninfas parecidas com escamas na face de baixo da folha.",
+    dano:"Suga a seiva, produz melado com fumagina (fungo preto) e transmite vírus. Favorecida por clima quente e seco.",
+    acao:"Contar ninfas na face inferior das folhas do terço médio." },
+  { k:"acaros", nome:"Ácaros", agente:"Tetranychus urticae (rajado) e outros", tags:["sugador"],
+    ident:"Muito pequenos (< 0,5 mm), na face de baixo da folha, às vezes com teia fina; use lupa.",
+    dano:"Pontos amarelados na folha que evoluem para bronzeamento e queda, em reboleiras. Veranico favorece.",
+    acao:"Inspecionar reboleiras em períodos secos." },
+  { k:"tripes", nome:"Tripes", agente:"Caliothrips, Frankliniella e outros", tags:["sugador"],
+    ident:"Insetos pequenos e alongados (1–2 mm) na face de baixo das folhas e nos brotos.",
+    dano:"Raspam a folha (manchas prateadas) e transmitem vírus (queima-do-broto). Seca favorece.",
+    acao:"Bater folhas/brotos sobre superfície clara." },
+  { k:"vaquinha", nome:"Vaquinha", agente:"Diabrotica speciosa", tags:["besouro","milho"],
+    ident:"Besouro de ~6 mm, verde com 6 manchas amarelas nas asas.",
+    dano:"Adultos fazem furos nas folhas; a larva (larva-alfinete) ataca raízes, principalmente do milho.",
+    acao:"Desfolha (mesmos limites de desfolhadoras) e raízes no milho." },
+  { k:"tamandua", nome:"Tamanduá-da-soja", agente:"Sternechus subsignatus", tags:["besouro"],
+    ident:"Besouro com 'bico' (~8 mm), escuro com faixas amareladas.",
+    dano:"Anela a haste; a larva forma uma galha (engrossamento) e a planta quebra ou morre.",
+    acao:"Contar adultos e plantas aneladas nas fases iniciais." },
+  { k:"elasmo", nome:"Lagarta-elasmo", agente:"Elasmopalpus lignosellus", tags:["solo","lagarta"],
+    ident:"Lagarta fina e muito ágil, verde-azulada com anéis marrons; fica num abrigo de teia e terra junto ao colo da planta.",
+    dano:"Broqueia o colo de plântulas: murcha e morte, falhas no estande. Veranico logo após a emergência e solo arenoso favorecem.",
+    acao:"Contar plantas mortas/murchas por metro nas primeiras semanas." },
+  { k:"coros", nome:"Corós", agente:"Phyllophaga, Liogenys e outros", tags:["solo"],
+    ident:"Larva branca em forma de 'C', cabeça marrom, dentro do solo.",
+    dano:"Come raízes: plantas amarelas, raquíticas e mortas em reboleiras.",
+    acao:"Amostrar com trincheiras de solo (larvas por m²) antes do plantio." },
+  { k:"lesmas", nome:"Lesmas e caramujos", agente:"várias espécies", tags:["solo"],
+    ident:"Rastro brilhante de muco; ativos à noite e em dias úmidos; comuns em palhada densa.",
+    dano:"Raspam e cortam plântulas, causando falhas.",
+    acao:"Inspeção no início da noite ou com iscas/abrigos." },
+  { k:"cigarrinha_milho", nome:"Cigarrinha-do-milho", agente:"Dalbulus maidis", tags:["sugador","milho"],
+    ident:"Inseto pequeno (~4 mm), amarelo-palha, com duas manchas pretas na cabeça; pula e voa rápido; fica no cartucho.",
+    dano:"Transmite os enfezamentos e o vírus da risca no milho — plantas com folhas avermelhadas/estriadas, espigas pequenas.",
+    acao:"Monitorar desde a emergência do milho (armadilha adesiva amarela e cartucho)." }
+];
+
+/* ---- PLANTAS DANINHAS ---- */
+const DANINHAS = [
+  { k:"buva", nome:"Buva", agente:"Conyza bonariensis, C. sumatrensis", tags:["larga","resist"],
+    ident:"Começa em roseta de folhas pilosas e dentadas; depois sobe uma haste única de até 2 m cheia de folhas estreitas; flores em pequenos capítulos esbranquiçados; sementes com 'paraquedas' levadas pelo vento.",
+    dano:"Resistente ao glifosato (há biótipos com resistência múltipla). Muito competitiva e difícil de controlar grande.",
+    cond:"Germina no outono/inverno e primavera; manejo na entressafra e dessecação com plantas pequenas (< 10 cm)." },
+  { k:"amargoso", nome:"Capim-amargoso", agente:"Digitaria insularis", tags:["estreita","resist"],
+    ident:"Touceira perene com rizomas curtos; inflorescência com espiguetas cobertas de pelos sedosos (aspecto plumoso, prateado a avermelhado).",
+    dano:"Resistente ao glifosato; depois que perfilha e forma rizomas o controle fica muito difícil.",
+    cond:"Controle com a planta jovem; touceiras adultas exigem manejo sequencial." },
+  { k:"pe_galinha", nome:"Capim-pé-de-galinha", agente:"Eleusine indica", tags:["estreita","resist"],
+    ident:"Base achatada e esbranquiçada (o 'pé'); inflorescência em 3 a 7 espigas em forma de dedos; touceira baixa.",
+    dano:"Há biótipos resistentes ao glifosato e a outros mecanismos de ação.",
+    cond:"Comum em áreas compactadas e beiras de carreador." },
+  { k:"caruru", nome:"Caruru", agente:"Amaranthus spp. (alerta: A. palmeri)", tags:["larga","resist"],
+    ident:"Folhas alternas ovais/losangulares com nervuras marcadas; inflorescência em espiga densa. A. spinosus tem espinhos na axila. A. palmeri: pecíolo tão longo quanto a folha e folhas dispostas em roseta simétrica vista de cima.",
+    dano:"Muito competitivo e produz muitas sementes. A. palmeri é resistente ao glifosato e de controle oficial: suspeita deve ser comunicada à defesa agropecuária (IAGRO-MS).",
+    cond:"Fluxos de emergência ao longo da safra; controle com a planta pequena." },
+  { k:"picao", nome:"Picão-preto", agente:"Bidens pilosa, B. subalternans", tags:["larga","resist"],
+    ident:"Folhas opostas compostas (3–5 folíolos serrilhados); flores pequenas amarelas/brancas; sementes pretas alongadas com ganchos que grudam na roupa.",
+    dano:"Há biótipos resistentes a herbicidas inibidores de ALS.",
+    cond:"Vários fluxos durante o ano." },
+  { k:"corda_viola", nome:"Corda-de-viola", agente:"Ipomoea spp.", tags:["larga","trepadeira"],
+    ident:"Trepadeira com caule que enrola; folhas em forma de coração ou lobadas; flores em funil (roxas, brancas ou rosadas); cotilédones em forma de 'borboleta'.",
+    dano:"Enrola nas plantas, provoca acamamento e embucha a colhedora.",
+    cond:"Sementes duras que germinam em vários fluxos." },
+  { k:"trapoeraba", nome:"Trapoeraba", agente:"Commelina benghalensis", tags:["larga","resist","trepadeira"],
+    ident:"Caule suculento e rasteiro que enraíza nos nós; folhas com bainha; flores azuis com 3 pétalas; produz sementes também embaixo da terra.",
+    dano:"Tolerante ao glifosato e difícil de controlar; rebrota de pedaços do caule.",
+    cond:"Áreas úmidas e sombreadas, plantio direto." },
+  { k:"leiteiro", nome:"Leiteiro / amendoim-bravo", agente:"Euphorbia heterophylla", tags:["larga","resist"],
+    ident:"Solta látex branco ao quebrar; folhas de formato muito variável; folhas do topo (brácteas) verde-claras.",
+    dano:"Há biótipos resistentes a ALS e ao glifosato.",
+    cond:"Fluxos ao longo da safra." },
+  { k:"poaia", nome:"Poaia-branca / erva-quente", agente:"Richardia brasiliensis", tags:["larga","resist","trepadeira"],
+    ident:"Rasteira e pilosa, folhas opostas; flores brancas pequenas agrupadas no topo dos ramos.",
+    dano:"Tolera doses usuais de glifosato; comum em solos arenosos.",
+    cond:"Infestações densas em áreas de solo leve." },
+  { k:"fedegoso", nome:"Fedegoso", agente:"Senna obtusifolia", tags:["larga"],
+    ident:"Folhas compostas com 2–3 pares de folíolos ovais; flores amarelas; vagens finas e compridas; cheiro desagradável ao amassar.",
+    dano:"Competitivo e com sementes duras que persistem no solo.",
+    cond:"Emergência no início da safra." },
+  { k:"carrapicho", nome:"Capim-carrapicho", agente:"Cenchrus echinatus", tags:["estreita"],
+    ident:"Inflorescência com 'carrapichos' espinhosos que grudam; bainha achatada.",
+    dano:"Competição e contaminação de grãos e sementes.",
+    cond:"Solos arenosos." },
+  { k:"capim_colchao", nome:"Capim-colchão", agente:"Digitaria horizontalis, D. ciliaris", tags:["estreita","trepadeira"],
+    ident:"Rasteiro, enraíza nos nós; inflorescência em dedos finos; anual (o amargoso é perene e tem inflorescência plumosa).",
+    dano:"Competição no início da safra.",
+    cond:"Emergência logo após o plantio." },
+  { k:"tiguera", nome:"Milho voluntário (tiguera)", agente:"Zea mays", tags:["estreita","resist"],
+    ident:"Plantas de milho nascidas de grãos perdidos na colheita anterior, em touceiras ou na linha.",
+    dano:"Híbridos RR tornam a tiguera tolerante ao glifosato; compete e serve de ponte para pragas (cigarrinha, lagartas).",
+    cond:"Controle com graminicidas na soja." }
+];
+
+/* ---- NEMATOIDES ---- */
+const NEMATOIDES = [
+  { k:"galhas", nome:"Nematoide-de-galhas", agente:"Meloidogyne javanica, M. incognita", tags:["galha","reboleira"],
+    ident:"Galhas (engrossamentos) na própria raiz, que NÃO se soltam — diferente dos nódulos de rizóbio, que se destacam fácil. No campo: reboleiras com plantas menores e amareladas, folhas com manchas cloróticas entre as nervuras (carijó).",
+    dano:"Raiz deformada absorve mal água e nutrientes; abortamento de vagens e queda de produtividade, pior em veranico.",
+    acao:"Coletar solo + raízes na borda das reboleiras (0–20 cm) e enviar ao laboratório; cultivares resistentes e rotação com não hospedeiras." },
+  { k:"cisto", nome:"Nematoide-de-cisto", agente:"Heterodera glycines", tags:["cisto","reboleira"],
+    ident:"Bolinhas brancas a amarelas do tamanho de cabeça de alfinete presas às raízes (fêmeas/cistos), visíveis a partir de ~30 dias; raízes com menos nódulos.",
+    dano:"Reboleiras de plantas anãs e amareladas ('nanismo amarelo'). Os cistos sobrevivem anos no solo.",
+    acao:"Análise de solo/raiz com identificação da raça; cultivares resistentes à raça e rotação." },
+  { k:"lesoes", nome:"Nematoide-das-lesões", agente:"Pratylenchus brachyurus", tags:["raiz_escura","reboleira"],
+    ident:"Raízes escurecidas, com lesões e sistema radicular reduzido, sem galhas. No campo os sintomas lembram compactação ou deficiência nutricional.",
+    dano:"Muito comum em solos arenosos do Centro-Oeste; perdas grandes em veranico.",
+    acao:"Análise de raízes; atenção à rotação — milho e várias plantas de cobertura também multiplicam esse nematoide (consulte a hospedabilidade)." },
+  { k:"reniforme", nome:"Nematoide reniforme", agente:"Rotylenchulus reniformis", tags:["raiz_suja"],
+    ident:"Fêmeas em forma de rim presas à raiz e cobertas por uma massa de terra — a raiz continua 'suja' mesmo depois de lavada. Crescimento desuniforme sem reboleira bem delimitada.",
+    dano:"Redução de crescimento e produtividade, mais em solos argilosos e com veranico.",
+    acao:"Análise de solo e raiz em laboratório." },
+  { k:"haste_verde", nome:"Nematoide da haste verde (soja louca II)", agente:"Aphelenchoides besseyi", tags:["aerea","reboleira"],
+    ident:"Sintoma na parte aérea: folhas deformadas, enrugadas e engrossadas, haste que fica verde e folhas retidas na maturação, vagens deformadas e chochas, em reboleiras.",
+    dano:"Perdas severas em reboleiras; ocorre em áreas quentes e úmidas com palhada.",
+    acao:"A análise é da PARTE AÉREA (hastes e pecíolos), não da raiz." }
+];
+
+/* ---- DEFICIÊNCIAS NUTRICIONAIS (soja e milho) ----
+   Regra prática: nutriente MÓVEL na planta (N, P, K, Mg, Mo) mostra sintoma
+   primeiro nas folhas VELHAS; nutriente POUCO MÓVEL (Ca, S, B, Cu, Fe, Mn,
+   Zn) aparece primeiro nas folhas NOVAS. Faixas foliares: soja — 3º trifólio
+   com pecíolo no florescimento (Embrapa Soja); milho — folha da base da
+   espiga no pendoamento (Boletim 100 – IAC). */
+const DEFICIENCIAS = [
+  { k:"N", nome:"Nitrogênio (N)", agente:"Macronutriente · móvel", tags:["velhas","clorose_geral"],
+    ident:"Amarelecimento uniforme (verde-pálido a amarelo) que começa nas folhas velhas; planta menor. Arranque plantas: nódulos ausentes, pequenos ou brancos por dentro indicam falha da fixação biológica (nódulo ativo é rosado/avermelhado por dentro).",
+    dano:"Amarelecimento em 'V' que começa na ponta da folha velha e avança pela nervura central; plantas finas e pálidas, espigas pequenas.",
+    cond:"Soja: inoculação falha, solo encharcado ou compactado, seca, pH baixo. Milho: pouca adubação nitrogenada, chuva forte logo após a cobertura (perdas), palhada de gramínea.",
+    acao:"Análise foliar — faixa adequada: soja 45–55 g/kg · milho 27,5–32,5 g/kg. Na soja, confira nodulação antes de pensar em N mineral." },
+  { k:"P", nome:"Fósforo (P)", agente:"Macronutriente · móvel", tags:["velhas","roxo"],
+    ident:"Plantas pequenas e de crescimento lento, folhas verde-escuras ou azuladas, menores e às vezes com bordas voltadas para cima; atraso no florescimento e poucas vagens.",
+    dano:"Arroxeamento das folhas velhas (bordas e ponta) em plantas jovens; espigas pequenas e mal granadas na ponta.",
+    cond:"Solos argilosos e ácidos do Cerrado (alta fixação de P), adubação de base baixa, frio e solo úmido no início.",
+    acao:"Análise foliar — soja 2,6–5,0 g/kg · milho 2,5–3,5 g/kg. Confirme com a análise de solo (P disponível)." },
+  { k:"K", nome:"Potássio (K)", agente:"Macronutriente · móvel", tags:["velhas","bordas"],
+    ident:"Manchas amarelas nas bordas das folhas velhas que evoluem para queima (necrose) das margens; na soja também retenção foliar (haste verde) e grãos menores ou enrugados.",
+    dano:"Amarelecimento e queima das bordas e da ponta das folhas velhas; colmo fraco e mais acamamento.",
+    cond:"Solos arenosos, adubação abaixo da exportação, sucessão com alta produtividade sem reposição, veranico.",
+    acao:"Análise foliar — soja 17–25 g/kg · milho 17,5–22,5 g/kg. Use a ferramenta Nutrientes e balanço para ver a reposição." },
+  { k:"Mg", nome:"Magnésio (Mg)", agente:"Macronutriente · móvel", tags:["velhas","internerval"],
+    ident:"Amarelecimento entre as nervuras das folhas velhas, com as nervuras continuando verdes; pode evoluir para bronzeado e queda das folhas.",
+    dano:"Listras amarelas entre as nervuras das folhas velhas (aspecto estriado), que podem ficar arroxeadas.",
+    cond:"Solo ácido sem calagem ou com calcário calcítico, excesso de K (desequilíbrio K:Mg), solos arenosos.",
+    acao:"Análise foliar — soja 2,6–10 g/kg · milho 1,5–4,0 g/kg. Calcário dolomítico corrige." },
+  { k:"S", nome:"Enxofre (S)", agente:"Macronutriente · pouco móvel", tags:["novas","clorose_geral"],
+    ident:"Amarelecimento geral parecido com o de N, mas começando nas folhas NOVAS (as de cima ficam mais amarelas que as de baixo).",
+    dano:"Folhas novas amarelo-claras com estrias, plantas menores.",
+    cond:"Solos arenosos e pobres em matéria orgânica, adubos concentrados sem S (ex.: MAP/KCl), uso contínuo sem gesso.",
+    acao:"Análise foliar — soja 2,1–4,0 g/kg · milho 1,5–3,0 g/kg. Gesso agrícola e fontes com S corrigem." },
+  { k:"Ca", nome:"Cálcio (Ca)", agente:"Macronutriente · imóvel", tags:["novas","deformacao"],
+    ident:"Folhas novas deformadas, com pontas e bordas mortas; morte da gema apical; pecíolos que dobram; raízes curtas e escuras.",
+    dano:"Folhas novas grudadas umas nas outras pela ponta (aspecto de 'escada' ou encarquilhado) ao saírem do cartucho.",
+    cond:"Solo ácido sem calagem, subsuperfície pobre em Ca (raiz não aprofunda), veranico.",
+    acao:"Análise foliar — soja 3,6–20 g/kg · milho 2,5–4,0 g/kg. Veja Calagem e gessagem nas Ferramentas." },
+  { k:"B", nome:"Boro (B)", agente:"Micronutriente · imóvel", tags:["novas","deformacao"],
+    ident:"Folhas novas pequenas, enrugadas, grossas e deformadas; morte do broto (ponteiro); entrenós curtos; abortamento de flores e vagens.",
+    dano:"Faixas brancas alongadas nas folhas novas; espigas deformadas e falhadas (problema de polinização).",
+    cond:"Solos arenosos e pobres em matéria orgânica, veranico (B chega à raiz com a água), calagem excessiva.",
+    acao:"Análise foliar — soja 21–55 mg/kg · milho 10–25 mg/kg." },
+  { k:"Mn", nome:"Manganês (Mn)", agente:"Micronutriente · imóvel", tags:["novas","internerval"],
+    ident:"Amarelecimento entre as nervuras das folhas novas, com as nervuras verdes formando uma 'rede'; pode surgir pontuações marrons.",
+    dano:"Clorose internerval fina nas folhas novas, aspecto estriado.",
+    cond:"pH alto por calagem excessiva ou mal incorporada, solos arenosos, palhada; na soja RR há relatos de piora após glifosato.",
+    acao:"Análise foliar — soja 21–100 mg/kg · milho 20–200 mg/kg." },
+  { k:"Zn", nome:"Zinco (Zn)", agente:"Micronutriente · imóvel", tags:["novas","internerval"],
+    ident:"Folhas novas pequenas e com clorose entre as nervuras; entrenós curtos (planta em 'roseta').",
+    dano:"Faixas largas esbranquiçadas dos dois lados da nervura central, na base das folhas novas — sintoma bem típico do milho.",
+    cond:"pH alto (calagem excessiva), solos arenosos, P muito alto (antagonismo P × Zn), subsolo exposto.",
+    acao:"Análise foliar — soja 21–50 mg/kg · milho 15–100 mg/kg." },
+  { k:"Fe", nome:"Ferro (Fe)", agente:"Micronutriente · imóvel", tags:["novas","internerval"],
+    ident:"Clorose forte entre as nervuras das folhas novas, que podem ficar quase brancas; as folhas velhas continuam verdes.",
+    dano:"Folhas novas amarelo-claras com nervuras verdes.",
+    cond:"Raro em solos do Cerrado; aparece com pH alto (calagem excessiva) e solo encharcado.",
+    acao:"Análise foliar — soja 51–350 mg/kg · milho 30–250 mg/kg." },
+  { k:"Cu", nome:"Cobre (Cu)", agente:"Micronutriente · imóvel", tags:["novas","deformacao"],
+    ident:"Folhas novas murchas, retorcidas e com pontas secas, mesmo com umidade no solo.",
+    dano:"Pontas das folhas novas secas e enroladas; colmo fraco.",
+    cond:"Pouco comum; solos arenosos ou muito ricos em matéria orgânica.",
+    acao:"Análise foliar — soja 10–30 mg/kg · milho 6–20 mg/kg." },
+  { k:"Mo", nome:"Molibdênio (Mo)", agente:"Micronutriente · móvel", tags:["velhas","clorose_geral"],
+    ident:"Sintoma parecido com falta de N (folhas pálidas), porque o Mo é necessário para a fixação biológica; nódulos com pouca atividade.",
+    dano:"Folhas velhas pálidas e com bordas queimadas (raro no milho).",
+    cond:"Solos ácidos (o Mo fica indisponível em pH baixo), sementes sem tratamento com Co e Mo.",
+    acao:"Análise foliar — soja 1,0–5,0 mg/kg. Na soja, Co + Mo via semente ou foliar é prática padrão." }
+];
+
+/* ---- Categorias do guia + escala de severidade de cada uma ---- */
+const GUIA_CATS = {
+  doenca: { label:"Doenças", icon:"🦠", filtroLabel:"Sintomas que estou vendo",
+    filtros: SINTOMAS, itens: DOENCAS_SOJA.map(d=>({ k:d.k, nome:d.nome, agente:d.agente, tags:d.s, ident:d.sint, cond:d.cond })),
+    escala:["Sem sintomas","Traços (< 1% da folha)","Baixa (1–5%)","Moderada (5–15%)","Alta (15–30%)","Muito alta (> 30%)"],
+    escalaDica:"Grau pela % de área foliar com sintomas no terço avaliado." },
+  praga: { label:"Pragas", icon:"🐛", filtroLabel:"Tipo de praga",
+    filtros:[{k:"lagarta",t:"Lagartas"},{k:"percevejo",t:"Percevejos"},{k:"sugador",t:"Sugadores pequenos"},{k:"besouro",t:"Besouros"},{k:"solo",t:"Pragas de solo / início"},{k:"milho",t:"Importantes no milho"}],
+    itens: PRAGAS,
+    escala:["Ausente","Presença isolada","Baixa (bem abaixo do nível de ação)","Moderada (perto do nível de ação)","Alta (no nível de ação)","Muito alta (acima do nível de ação)"],
+    escalaDica:"Grau pela população em relação ao nível de ação." },
+  daninha: { label:"Daninhas", icon:"🌿", filtroLabel:"Características",
+    filtros:[{k:"larga",t:"Folha larga"},{k:"estreita",t:"Folha estreita (capins)"},{k:"resist",t:"Resistente/tolerante ao glifosato"},{k:"trepadeira",t:"Trepadeira ou rasteira"}],
+    itens: DANINHAS,
+    escala:["Ausente","Plantas isoladas","Baixa (< 5% de cobertura)","Moderada (5–25%)","Alta (25–50%)","Muito alta (> 50%)"],
+    escalaDica:"Grau pela cobertura do solo/infestação na área." },
+  nematoide: { label:"Nematoides", icon:"🪱", filtroLabel:"O que estou vendo",
+    filtros:[{k:"galha",t:"Galhas na raiz"},{k:"cisto",t:"Bolinhas brancas/amarelas na raiz"},{k:"raiz_escura",t:"Raiz escura e reduzida"},{k:"raiz_suja",t:"Raiz com terra grudada"},{k:"aerea",t:"Haste verde / folha deformada"},{k:"reboleira",t:"Reboleiras"}],
+    itens: NEMATOIDES,
+    escala:["Sem sintomas","Suspeita isolada","Reboleira pequena","Reboleiras em parte do talhão","Reboleiras extensas","Generalizado"],
+    escalaDica:"Grau pela extensão da área com sintomas. Confirme sempre com análise de laboratório." },
+  deficiencia: { label:"Deficiências", icon:"🍂", filtroLabel:"Onde e como aparece",
+    filtros:[{k:"velhas",t:"Começa nas folhas velhas (baixeiro)"},{k:"novas",t:"Começa nas folhas novas (ponteiro)"},{k:"clorose_geral",t:"Amarelecimento geral"},{k:"internerval",t:"Amarelo entre as nervuras"},{k:"bordas",t:"Bordas amarelas ou queimadas"},{k:"roxo",t:"Arroxeamento"},{k:"deformacao",t:"Folhas deformadas / broto morto"}],
+    itens: DEFICIENCIAS,
+    rotulos:{ ident:"Na soja", dano:"No milho", cond:"Quando aparece", acao:"Confirmação (análise foliar)" },
+    escala:["Sem sintomas","Plantas isoladas","Leve, em manchas","Moderado","Severo","Muito severo, generalizado"],
+    escalaDica:"Grau pela intensidade e extensão dos sintomas. Confirme com análise foliar e de solo." }
+};
+const STATUS_SUSPEITA = { confirmada:{t:"✓ Confirmada",cls:"badge-danger"}, duvida:{t:"? Em dúvida",cls:"badge-implantacao"}, descartada:{t:"✗ Descartada",cls:"badge-colheita"} };
+function itemGuia(cat, k){ return (GUIA_CATS[cat]?.itens||[]).find(i=>i.k===k); }
+function nomeItemGuia(cat, k){ return itemGuia(cat,k)?.nome || k; }
+/* ---- Base de fotos de referência da equipe ----
+   Guardadas na coleção de fotos (fotos_agrigon), com o campo
+   refItem = "categoria:item". "Excluir todas as ações" NÃO apaga esta base. */
+function chaveRef(cat,k){ return `${cat}:${k}`; }
+async function carregarRefFotos(cat, k){
+  const key = chaveRef(cat,k);
+  if(STATE.refFotos[key]) return STATE.refFotos[key];
+  if(!STATE.db){ STATE.refFotos[key] = STATE.refFotos[key] || []; return STATE.refFotos[key]; }
+  try{
+    const snap = await STATE.db.collection(FOTOS_COLLECTION).where('refItem','==',key).get();
+    STATE.refFotos[key] = snap.docs.map(d=>({ id:d.id, ...d.data() }))
+      .sort((a,b)=>(b.criadoEm||'').localeCompare(a.criadoEm||''));
+  }catch(e){ console.error("Fotos de referência:", e); STATE.refFotos[key] = []; }
+  return STATE.refFotos[key];
+}
+async function adicionarRefFoto(cat, k, base64, meta){
+  const key = chaveRef(cat,k);
+  const reg = { base64, refItem:key, refCat:cat, autor:STATE.consultor, criadoEm:new Date().toISOString(), fazenda:meta?.fazenda||null };
+  if(STATE.db){ const doc = STATE.db.collection(FOTOS_COLLECTION).doc(); reg.id = doc.id; gravarSemEsperar(doc.set(reg)); }
+  else reg.id = uid();
+  STATE.refFotos[key] = [reg].concat(STATE.refFotos[key]||[]);
+}
+async function removerRefFoto(cat, k, id){
+  const key = chaveRef(cat,k);
+  if(STATE.db) gravarSemEsperar(STATE.db.collection(FOTOS_COLLECTION).doc(id).delete());
+  STATE.refFotos[key] = (STATE.refFotos[key]||[]).filter(f=>f.id!==id);
+}
+function linkFotosInternet(cat, item){
+  if(cat==='deficiencia') return `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(`deficiência de ${item.nome.replace(/\s*\(.*\)/,'')} soja milho sintomas folha`)}`;
+  const extra = cat==='daninha' ? 'planta daninha' : cat==='nematoide' ? 'nematoide soja raiz sintoma' : cat==='praga' ? 'praga soja' : 'soja sintoma';
+  return `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(`${item.nome} ${item.agente.split(',')[0]} ${extra}`)}`;
+}
+
+/* ---- Guia de identificação (modal) ----
+   opts: { cat, ctx } — ctx = { campo, mat, onAdd(diag) } quando aberto a
+   partir da avaliação de sanidade de um material (permite registrar). */
+function abrirGuia(opts){
+  opts = opts || {};
+  STATE.guia = { cat: opts.cat||'doenca', filtros:new Set(), view:'lista', itemK:null, foto:null, refIdx:0,
+    aval:{ status:null, grau:null, obs:'' }, fotoNaBase:false, ctx: opts.ctx||null };
+  renderGuia();
+}
+function abrirGuiaDoencas(){ abrirGuia({ cat:'doenca' }); } // compatibilidade
+
+function tplRefViewer(cat, item){
+  const g = STATE.guia, key = chaveRef(cat,item.k);
+  const fotos = STATE.refFotos[key];
+  if(!fotos) return `<div class="ref-vazio">Carregando fotos de referência...</div>`;
+  if(!fotos.length) return `<div class="ref-vazio">📷 Ainda não há foto de referência da equipe para este item.<br><a href="${linkFotosInternet(cat,item)}" target="_blank" rel="noopener">🔎 Ver fotos na internet</a></div>`;
+  const i = Math.min(g.refIdx, fotos.length-1), f = fotos[i];
+  return `
+    <div class="ref-box">
+      <img src="${f.base64}" alt="Referência ${esc(item.nome)}">
+      ${fotos.length>1?`<button type="button" class="ref-nav ref-prev" data-refnav="-1">‹</button><button type="button" class="ref-nav ref-next" data-refnav="1">›</button>`:''}
+      <div class="ref-cred">${i+1}/${fotos.length} · ${esc(f.autor||'')}${f.fazenda?' · '+esc(f.fazenda):''}${f.criadoEm?' · '+fmtDate(f.criadoEm.slice(0,10)):''}
+        ${mesmoConsultor(f.autor, STATE.consultor)?` · <a href="#" data-refrm="${f.id}" style="color:#FFB4AA;">remover</a>`:''}</div>
+    </div>`;
+}
+
+function renderGuia(){
+  const g = STATE.guia; if(!g) return;
+  const cat = GUIA_CATS[g.cat];
+  const item = g.itemK ? itemGuia(g.cat, g.itemK) : null;
+  let html = '';
+  if(g.view==='lista' || !item){
+    const lista = cat.itens.map(it=>({ it, pts: it.tags.filter(t=>g.filtros.has(t)).length }))
+      .filter(x=> g.filtros.size===0 || x.pts>0)
+      .sort((a,b)=> b.pts-a.pts || a.it.nome.localeCompare(b.it.nome,'pt-BR'));
+    html = `
+      <h3>🔎 Guia de identificação</h3>
+      <div class="chip-select" style="margin:8px 0 10px;">
+        ${Object.entries(GUIA_CATS).map(([k,c])=>`<button type="button" class="chip-opt ${k===g.cat?'sel':''}" data-gcat="${k}">${c.icon} ${c.label}</button>`).join('')}
+      </div>
+      ${g.ctx?`<div class="field-hint" style="margin-bottom:8px;background:var(--yellow-soft);padding:6px 10px;border-radius:8px;">Registrando em <b>${esc(rotuloMaterial(g.ctx.campo, g.ctx.mat))}</b> — escolha o item suspeito para comparar com a foto do campo.</div>`:''}
+      <div class="field-hint" style="margin-bottom:4px;font-weight:700;">${esc(cat.filtroLabel)}:</div>
+      <div class="chip-select" style="margin-bottom:6px;">
+        ${cat.filtros.map(f=>`<button type="button" class="chip-opt ${g.filtros.has(f.k)?'sel':''}" data-gfil="${f.k}" style="text-align:left;">${esc(f.t)}</button>`).join('')}
+      </div>
+      ${g.filtros.size?`<button type="button" class="btn btn-sm btn-ghost" id="gLimpar" style="padding:2px 0;">Limpar filtros</button>`:''}
+      <div class="vstack" style="gap:8px;margin-top:6px;">
+        ${lista.length? lista.map(({it,pts})=>`
+          <div class="doenca-card" data-gitem="${it.k}" style="cursor:pointer;">
+            <div class="hstack" style="justify-content:space-between;gap:8px;">
+              <div><b>${esc(it.nome)}</b> <i style="font-size:12px;color:var(--ink-soft);">${esc(it.agente)}</i></div>
+              <span style="color:var(--ink-soft);">›</span>
+            </div>
+            ${g.filtros.size?`<div style="font-size:11.5px;color:var(--green-dark);font-weight:700;">${pts} de ${g.filtros.size} característica(s)</div>`:''}
+            <div style="font-size:12.5px;margin-top:3px;color:var(--ink-soft);">${esc(it.ident.length>130?it.ident.slice(0,127)+'...':it.ident)}</div>
+          </div>`).join('') : `<div class="field-hint">Nenhum item combina com esses filtros.</div>`}
+      </div>
+      <button class="btn btn-block" style="margin-top:12px;" id="gFechar">Fechar</button>`;
+  } else if(g.view==='item'){
+    html = `
+      <button type="button" class="btn btn-sm" id="gVoltar">← ${esc(cat.label)}</button>
+      <h3 style="margin-top:10px;">${cat.icon} ${esc(item.nome)}</h3>
+      <div style="font-size:12.5px;color:var(--ink-soft);font-style:italic;margin-bottom:8px;">${esc(item.agente)}</div>
+      ${tplRefViewer(g.cat, item)}
+      <a class="btn btn-sm btn-block" style="margin-top:8px;" href="${linkFotosInternet(g.cat,item)}" target="_blank" rel="noopener">🔎 Ver mais fotos na internet</a>
+      ${(()=>{ const R = cat.rotulos || {};
+        return `<div class="guia-sec"><b>${R.ident||'Como identificar'}</b><div>${esc(item.ident)}</div></div>
+      ${item.dano?`<div class="guia-sec"><b>${R.dano||(g.cat==='doenca'?'Sintomas e dano':'Dano / importância')}</b><div>${esc(item.dano)}</div></div>`:''}
+      ${item.cond?`<div class="guia-sec"><b>${R.cond||(g.cat==='daninha'?'Quando ocorre / manejo':'Favorecida por')}</b><div>${esc(item.cond)}</div></div>`:''}
+      ${item.acao?`<div class="guia-sec"><b>${R.acao||(g.cat==='nematoide'?'Confirmação e manejo':'Monitoramento')}</b><div>${esc(item.acao)}</div></div>`:''}`; })()}
+      <button type="button" class="btn btn-primary btn-block" style="margin-top:12px;" id="gComparar">📷 Comparar com foto do campo</button>
+      <button class="btn btn-block" style="margin-top:8px;" id="gFechar">Fechar</button>`;
+  } else {
+    const a = g.aval;
+    html = `
+      <button type="button" class="btn btn-sm" id="gVoltar">← ${esc(item.nome)}</button>
+      <h3 style="margin-top:10px;">📷 Comparativo — ${esc(item.nome)}</h3>
+      <div class="comp-grid">
+        <div>
+          <div class="comp-tit">Foto do campo</div>
+          ${g.foto ? `<div class="ref-box"><img src="${g.foto}" alt="Foto do campo"></div>` : `<label class="foto-vazia" for="gFotoInput">📸<br>Tirar ou escolher foto</label>`}
+          ${g.foto?`<label for="gFotoInput" class="btn btn-sm btn-block" style="margin-top:6px;">🔄 Trocar foto</label>`:''}
+          <input type="file" id="gFotoInput" accept="image/*" capture="environment" style="display:none;">
+        </div>
+        <div>
+          <div class="comp-tit">Referência</div>
+          ${tplRefViewer(g.cat, item)}
+        </div>
+      </div>
+      <div class="field-hint" style="margin-top:6px;">Compare cor, forma e local dos sintomas. <b>Dica:</b> ${esc(item.ident.split('.')[0])}.</div>
+      <div class="field" style="margin-top:10px;"><label>A suspeita se confirma?</label>
+        <div class="chip-select">${Object.entries(STATUS_SUSPEITA).map(([k,v])=>`<button type="button" class="chip-opt ${a.status===k?(k==='confirmada'?'sel-danger':'sel'):''}" data-gstatus="${k}">${v.t}</button>`).join('')}</div>
+      </div>
+      ${a.status!=='descartada' ? `<div class="field"><label>Grau de severidade</label>
+        <div class="chip-select">${cat.escala.map((t,i)=>`<button type="button" class="chip-opt ${a.grau===i?'sel':''}" data-ggrau="${i}">${i}</button>`).join('')}</div>
+        <div class="field-hint" style="margin-top:4px;">${a.grau!=null?`<b>${a.grau} — ${esc(cat.escala[a.grau])}</b> · `:''}${esc(cat.escalaDica)}</div>
+      </div>` : ''}
+      <div class="field"><label>Observação (opcional)</label><textarea id="gObs" placeholder="Onde na planta, quantas plantas, etc.">${esc(a.obs)}</textarea></div>
+      ${g.ctx ? `<button type="button" class="btn btn-primary btn-block" id="gRegistrar">💾 Registrar no material</button>`
+              : `<div class="field-hint">Para gravar a ocorrência num material, abra pela avaliação de Sanidade ("Registrar ocorrência").</div>`}
+      ${g.foto && a.status==='confirmada' && !g.fotoNaBase ? `<button type="button" class="btn btn-yellow btn-block" style="margin-top:8px;" id="gAddBase">⭐ Usar minha foto como referência da equipe</button>` : ''}
+      ${g.fotoNaBase ? `<div class="field-hint" style="margin-top:6px;color:var(--green-dark);">✓ Foto adicionada à base de referência.</div>` : ''}
+      <button class="btn btn-block" style="margin-top:8px;" id="gFechar">Fechar</button>`;
+  }
+  const mesmaTela = STATE.guiaUltimaTela === `${g.view}|${g.cat}|${g.itemK}`;
+  const scrollAnt = mesmaTela ? (document.querySelector('.modal')?.scrollTop||0) : 0;
+  openModal(html, { wide:true });
+  const md = document.querySelector('.modal'); if(md) md.scrollTop = scrollAnt;
+  STATE.guiaUltimaTela = `${g.view}|${g.cat}|${g.itemK}`;
+  wireGuia(item);
+  if(item && (g.view==='item'||g.view==='comparar') && !STATE.refFotos[chaveRef(g.cat,item.k)]){
+    const alvo = chaveRef(g.cat,item.k);
+    carregarRefFotos(g.cat, item.k).then(()=>{ const gg = STATE.guia; if(gg && gg.itemK && chaveRef(gg.cat,gg.itemK)===alvo && document.querySelector('.modal')) renderGuia(); });
+  }
+}
+
+function wireGuia(item){
+  const g = STATE.guia, $ = id=>document.getElementById(id);
+  const on = (sel, fn)=>document.querySelectorAll(sel).forEach(el=>el.addEventListener('click', e=>fn(el, e)));
+  if($('gFechar')) $('gFechar').addEventListener('click', ()=>{ STATE.guia = null; closeModal(); });
+  on('[data-gcat]', el=>{ g.cat = el.dataset.gcat; g.filtros = new Set(); g.view='lista'; g.itemK=null; renderGuia(); });
+  on('[data-gfil]', el=>{ const k=el.dataset.gfil; g.filtros.has(k)?g.filtros.delete(k):g.filtros.add(k); renderGuia(); });
+  if($('gLimpar')) $('gLimpar').addEventListener('click', ()=>{ g.filtros.clear(); renderGuia(); });
+  on('[data-gitem]', el=>{ g.itemK = el.dataset.gitem; g.view='item'; g.refIdx=0; renderGuia(); });
+  if($('gVoltar')) $('gVoltar').addEventListener('click', ()=>{ g.view = g.view==='comparar' ? 'item' : 'lista'; renderGuia(); });
+  if($('gComparar')) $('gComparar').addEventListener('click', ()=>{ g.view='comparar'; g.aval={ status:null, grau:null, obs:'' }; g.fotoNaBase=false; renderGuia(); });
+  on('[data-refnav]', el=>{ const n = (STATE.refFotos[chaveRef(g.cat,item.k)]||[]).length; g.refIdx = (g.refIdx + parseInt(el.dataset.refnav,10) + n) % n; renderGuia(); });
+  on('[data-refrm]', async (el,e)=>{ e.preventDefault(); if(!confirm("Remover esta foto da base de referência?")) return;
+    if(bloqueadoLeitura('alterar a base de fotos')) return;
+    try{ await removerRefFoto(g.cat, item.k, el.dataset.refrm); g.refIdx=0; renderGuia(); toast("Foto removida da base"); }catch(err){ console.error(err); toast("Erro ao remover — verifique a conexão"); } });
+  const fotoIn = $('gFotoInput');
+  if(fotoIn) fotoIn.addEventListener('change', async ()=>{
+    const f = fotoIn.files[0]; if(!f) return;
+    try{ toast("Processando foto..."); g.foto = await comprimirImagem(f); g.fotoNaBase=false; renderGuia(); }
+    catch(e){ console.error(e); toast("Não foi possível ler a foto"); }
+  });
+  const obs = $('gObs'); if(obs) obs.addEventListener('input', ()=>{ g.aval.obs = obs.value; });
+  on('[data-gstatus]', el=>{ g.aval.status = el.dataset.gstatus; if(g.aval.status==='descartada') g.aval.grau=null; renderGuia(); });
+  on('[data-ggrau]', el=>{ g.aval.grau = parseInt(el.dataset.ggrau,10); renderGuia(); });
+  if($('gRegistrar')) $('gRegistrar').addEventListener('click', ()=>{
+    if(!g.aval.status){ toast("Diga se a suspeita se confirma, fica em dúvida ou é descartada"); return; }
+    if(g.aval.status!=='descartada' && g.aval.grau==null){ toast("Escolha o grau de severidade"); return; }
+    const diag = { id:uid(), cat:g.cat, item:item.k, status:g.aval.status, grau:g.aval.grau, obs:(g.aval.obs||'').trim(), data:todayISO(), fotoB64:g.foto||null };
+    const ctx = g.ctx; STATE.guia = null; closeModal();
+    ctx.onAdd(diag);
+    toast("Ocorrência registrada — toque em Salvar para gravar");
+  });
+  if($('gAddBase')) $('gAddBase').addEventListener('click', async ()=>{
+    const b = $('gAddBase'); b.disabled = true; b.textContent = "Enviando...";
+    if(bloqueadoLeitura('alterar a base de fotos')) return;
+    try{ await adicionarRefFoto(g.cat, item.k, g.foto, { fazenda: g.ctx?.campo?.fazenda }); g.fotoNaBase = true; g.refIdx = 0; renderGuia(); toast("Foto adicionada à base de referência ✓"); }
+    catch(err){ console.error(err); toast("Erro ao enviar — verifique a conexão"); b.disabled=false; b.textContent="⭐ Usar minha foto como referência da equipe"; }
+  });
+}
 /* ---------------------------------------------------------------
    16) MODAL GENÉRICO
 ------------------------------------------------------------------*/
