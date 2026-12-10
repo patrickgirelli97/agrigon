@@ -3,7 +3,7 @@
    ficam no banco offline do Firebase — este arquivo cuida só das telas e
    bibliotecas. Ao publicar uma versão nova do index.html ela é baixada
    automaticamente quando houver internet. */
-const VERSAO = 'agrigon-v13';
+const VERSAO = 'agrigon-v14';
 const ESSENCIAIS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 const BIBLIOTECAS = [
   'https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js',

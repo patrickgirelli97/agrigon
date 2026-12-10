@@ -2174,9 +2174,9 @@ function renderAcaoDetalhe(){
       ${temGps ? `<div class="map-pin-box" style="margin-top:10px;">📍 Lat ${fmt(Number(a.lat),5)} · Long ${fmt(Number(a.lng),5)}<a class="btn btn-sm" style="margin-left:auto;" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${Number(a.lat)},${Number(a.lng)}">Abrir no mapa</a></div>` : ''}
       ${a.obs ? `<div style="margin-top:10px;font-size:14px;white-space:pre-wrap;"><b>📝 Observações:</b> ${esc(a.obs)}</div>` : ''}
     </div>
-    ${a.tipo==='campo' ? `<div class="section-title">🌱 Variedades plantadas (${(a.variedades||[]).length})</div>
+    ${a.tipo==='campo' ? `<div class="section-title">🌱 Variedades plantadas (${(a.variedades||[]).length}) · da mais produtiva para a menos</div>
     <div class="card">
-      ${(a.variedades||[]).length ? `<div class="var-lista">${a.variedades.map((v,i)=>{ const r = calcColheita(v.colheita, a); return `<button type="button" class="var-item var-click" data-varabrir="${esc(v.id)}"><span class="var-n">${i+1}</span><b>${esc(v.nome)}</b>${isFinite(r.scHa) ? `<span class="badge badge-colheita">${fmt(r.scHa,1)} sc/ha</span>` : '<span class="field-hint" style="margin:0;">sem colheita</span>'}<span style="color:var(--ink-soft);">›</span></button>`; }).join('')}</div>` : `<div class="field-hint">Nenhuma variedade adicionada a este campo ainda.</div>`}
+      ${(a.variedades||[]).length ? `<div class="var-lista">${variedadesPorProdutividade(a).map(({ v, r },i)=>{ return `<button type="button" class="var-item var-click" data-varabrir="${esc(v.id)}"><span class="var-n" ${i===0 && isFinite(r.scHa) ? 'style="background:var(--yellow);color:#3a2a00;"' : ''}>${i===0 && isFinite(r.scHa) ? '🏆' : i+1}</span><b>${esc(v.nome)}</b>${isFinite(r.scHa) ? `<span class="badge badge-colheita">${fmt(r.scHa,1)} sc/ha</span>` : '<span class="field-hint" style="margin:0;">sem colheita</span>'}<span style="color:var(--ink-soft);">›</span></button>`; }).join('')}</div>` : `<div class="field-hint">Nenhuma variedade adicionada a este campo ainda.</div>`}
       ${podeAlterarForm(a) ? `<button class="btn btn-primary btn-block" id="adVar" style="margin-top:10px;">➕ Adicionar variedades</button>` : ''}
     </div>` : ''}
     ${(a.tipo==='campo' || tipoDe(a).semFotos) && !(a.fotos||[]).length ? '' : `<div class="section-title">📷 Fotos (${(a.fotos||[]).length})</div>
@@ -2526,7 +2526,7 @@ function exportarExcelAcoes(lista, nome){
       o['Consultor'] = a.consultor||'';
       o['Latitude'] = a.lat ?? ''; o['Longitude'] = a.lng ?? ''; o['Observações'] = a.obs||''; o['Fotos'] = (a.fotos||[]).length; return o; }), t.nome); });
   const linhasVar = [];
-  lista.filter(a=>a.tipo==='campo').forEach(a=>(a.variedades||[]).forEach(v=>{ const c = v.colheita||{}, r = calcColheita(c, a), n=x=>isFinite(x)?+x.toFixed(4):'';
+  lista.filter(a=>a.tipo==='campo').forEach(a=>variedadesPorProdutividade(a).forEach(({ v })=>{ const c = v.colheita||{}, r = calcColheita(c, a), n=x=>isFinite(x)?+x.toFixed(4):'';
     linhasVar.push({ 'Fazenda':tituloAcao(a), 'Cidade':a.municipio||'', 'Data de plantio':fmtDate(a.data), 'Produtor':a.cliente||'', 'Variedade':v.nome,
       'PMS (g)':n(num(c.pms)), 'Stand final (pl/m)':n(num(c.stand)), 'Stand final (pl/ha)':n(r.standHa), 'Largura (m)':n(num(c.largura)), 'Distância (m)':n(num(c.distancia)),
       'Área (ha)':n(r.area), 'Peso bruto (kg)':n(num(c.pesoBruto)), 'Peso por ha (kg/ha)':n(r.pesoHa), 'Umidade (%)':n(num(c.umidade)),
@@ -2585,7 +2585,7 @@ async function fichaPDF(a){
   doc.setFont(undefined,'normal'); doc.setFontSize(9.5); doc.setTextColor(80,80,80);
   doc.text([fmtDate(a.data), (a.municipio||'')+(a.uf?'/'+a.uf:''), a.status||'', 'Safra '+(a.safra||'')].filter(Boolean).join(' · '), M, Y0+16);
   const linhas = camposDoTipo(a.tipo).map(f=>[f.l, valorCampo(f, valorDe(a, f))]);
-  if(a.tipo==='campo') linhas.push(['Variedades', (a.variedades||[]).map(v=>{ const r = calcColheita(v.colheita, a); return v.nome + (isFinite(r.scHa) ? ` (${fmt(r.scHa,1)} sc/ha)` : ''); }).join(', ') || '—']);
+  if(a.tipo==='campo') linhas.push(['Variedades', variedadesPorProdutividade(a).map(({ v })=>{ const r = calcColheita(v.colheita, a); return v.nome + (isFinite(r.scHa) ? ` (${fmt(r.scHa,1)} sc/ha)` : ''); }).join(', ') || '—']);
   linhas.push(['Consultor', a.consultor||'']);
   if(a.lat!=null) linhas.push(['Localização', `${a.lat}, ${a.lng}`]);
   if(a.obs) linhas.push(['Observações', a.obs]);
@@ -2594,7 +2594,7 @@ async function fichaPDF(a){
   if(a.tipo==='campo' && (a.variedades||[]).length){
     doc.autoTable({ startY: doc.lastAutoTable.finalY + 16, margin:{ left:M, right:M, top:MARGEM_PDF.top, bottom:MARGEM_PDF.bottom },
       head:[['Variedade','PMS (g)','Stand (pl/m)','Área (ha)','Peso bruto (kg)','kg/ha','Umid. (%)','Desc.','Líquido (kg/ha)','sc/ha']],
-      body: a.variedades.map(v=>{ const c = v.colheita||{}, r = calcColheita(c, a), f=(x,d)=>isFinite(x)?fmt(x,d):'';
+      body: variedadesPorProdutividade(a).map(({ v })=>{ const c = v.colheita||{}, r = calcColheita(c, a), f=(x,d)=>isFinite(x)?fmt(x,d):'';
         return [v.nome, f(num(c.pms),1), f(num(c.stand),1), f(r.area,4), f(num(c.pesoBruto),1), f(r.pesoHa,0), f(num(c.umidade),1), isFinite(r.descKg)?fmt(r.descKg,0)+' kg':'', f(r.pesoLiq,0), f(r.scHa,1)]; }),
       styles:{ fontSize:8, cellPadding:3 }, headStyles:{ fillColor:[15,42,74] }, columnStyles:{ 0:{ fontStyle:'bold' }, 9:{ fontStyle:'bold' } } });
   }
@@ -2849,6 +2849,16 @@ function ligarVariedadesForm(){
   inp.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); adicionar(inp.value); } });
   document.getElementById('fmVarAdd').addEventListener('click', ()=>adicionar(inp.value));
   desenhar();
+}
+
+// Variedades do campo em ordem de produtividade (sc/ha, maior primeiro);
+// as que ainda não têm colheita ficam no fim, na ordem em que foram adicionadas.
+function variedadesPorProdutividade(a){
+  return (a.variedades||[]).map((v,i)=>({ v, i, r: calcColheita(v.colheita, a) }))
+    .sort((x,y)=>{ const ax = isFinite(x.r.scHa), ay = isFinite(y.r.scHa);
+      if(ax && ay) return y.r.scHa - x.r.scHa || x.i - y.i;
+      if(ax !== ay) return ax ? -1 : 1;
+      return x.i - y.i; });
 }
 
 
