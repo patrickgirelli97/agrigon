@@ -1840,12 +1840,7 @@ const Y0 = CABECALHO_PDF_ALTURA + 26; // primeira linha de texto abaixo do cabe�
    na ação fica só a miniatura, para a lista e a galeria abrirem rápido.
 ------------------------------------------------------------------*/
 const TIPOS = {
-  campo:{ nome:'Campos de difusão', um:'Campo de difusão', ic:'🌱', tab:'campos', cor:'#1F6FD1', f:[
-    { k:'cultura', l:'Cultura', ic:'🌾', t:'select', o:['Soja','Milho','Algodão','Trigo','Feijão','Sorgo','Café','Cana','Pastagem','Outra'] },
-    { k:'area', l:'Área (ha)', ic:'📐', t:'number' },
-    { k:'colheita', l:'Data de colheita', ic:'🚜', t:'date' },
-    { k:'produtividade', l:'Produtividade (sc/ha)', ic:'📊', t:'number' },
-    { k:'testemunha', l:'Testemunha (sc/ha)', ic:'🎯', t:'number' } ]},
+  campo:{ nome:'Campos de difusão', um:'Campo de difusão', ic:'🌱', tab:'campos', cor:'#1F6FD1', f:[] },
   placa:{ nome:'Emplacamentos de rodovia', um:'Placa de rodovia', ic:'🪧', tab:'placas', cor:'#C8920A', f:[
     { k:'rodovia', l:'Rodovia', ic:'🛣️' },
     { k:'km', l:'KM', ic:'📍' },
@@ -1887,6 +1882,7 @@ const COMUNS = [
 // emCampos:1 = fica guardado dentro de "campos" (dados específicos do tipo).
 TIPOS.campo.gerais = [
   { k:'data', l:'Data de plantio', ic:'📅', t:'date', req:1 },
+  { k:'colheita', l:'Data da colheita', ic:'🚜', t:'date', emCampos:1 },
   { k:'fazenda', l:'Nome da fazenda', ic:'🏡', req:1 },
   { k:'municipio', l:'Cidade', ic:'📍', req:1 },
   { k:'cliente', l:'Nome do produtor', ic:'👨‍🌾' },
@@ -2055,8 +2051,8 @@ function acaoCardHTML(a){
 }
 function ligarCards(raiz){ raiz.querySelectorAll('.acao-card').forEach(c=>c.addEventListener('click', ()=>abrirAcao(c.dataset.id))); }
 function statsTipo(k, l){
-  if(k==='campo'){ const prod = l.map(a=>num(a.campos?.produtividade)).filter(v=>!isNaN(v));
-    return [[l.length,'Campos'],[fmt(somaCampo(l,'area'),1)+' ha','Área'],[prod.length?fmt(media(prod),1):'—','Produt. média (sc/ha)'],[new Set(l.map(a=>(a.cliente||'').trim().toLowerCase()).filter(Boolean)).size,'Produtores']]; }
+  if(k==='campo'){ const res = []; l.forEach(a=>(a.variedades||[]).forEach(v=>{ const r = calcColheita(v.colheita, a); if(isFinite(r.scHa)) res.push(r.scHa); }));
+    return [[l.length,'Campos'],[l.reduce((n,a)=>n+(a.variedades||[]).length,0),'Variedades'],[res.length?fmt(media(res),1):'—','Média (sc/ha)'],[new Set(l.map(a=>(a.cliente||'').trim().toLowerCase()).filter(Boolean)).size,'Produtores']]; }
   if(k==='placa'){ const h = todayISO();
     return [[l.length,'Placas'],[l.filter(a=>!a.campos?.validade || a.campos.validade>=h).length,'Ativas'],[l.filter(a=>a.campos?.validade && a.campos.validade>=h && a.campos.validade<=addDias(h,30)).length,'Vencem em 30 dias'],[l.filter(a=>a.campos?.conservacao==='Ruim').length,'Em estado ruim']]; }
   if(k==='dia') return [[l.length,'Dias de campo'],[fmtInt(somaCampo(l,'participantes')),'Participantes'],['R$ '+fmtInt(somaCampo(l,'investimento')),'Investimento'],[l.filter(a=>a.status==='Concluído').length,'Realizados']];
@@ -2142,9 +2138,9 @@ function renderAcaoDetalhe(){
       ${(a.variedades||[]).length ? `<div class="var-lista">${a.variedades.map((v,i)=>{ const r = calcColheita(v.colheita, a); return `<button type="button" class="var-item var-click" data-varabrir="${esc(v.id)}"><span class="var-n">${i+1}</span><b>${esc(v.nome)}</b>${isFinite(r.scHa) ? `<span class="badge badge-colheita">${fmt(r.scHa,1)} sc/ha</span>` : '<span class="field-hint" style="margin:0;">sem colheita</span>'}<span style="color:var(--ink-soft);">›</span></button>`; }).join('')}</div>` : `<div class="field-hint">Nenhuma variedade adicionada a este campo ainda.</div>`}
       ${podeAlterarForm(a) ? `<button class="btn btn-primary btn-block" id="adVar" style="margin-top:10px;">➕ Adicionar variedades</button>` : ''}
     </div>` : ''}
-    <div class="section-title">📷 Fotos (${(a.fotos||[]).length})</div>
+    ${a.tipo==='campo' && !(a.fotos||[]).length ? '' : `<div class="section-title">📷 Fotos (${(a.fotos||[]).length})</div>
     ${(a.fotos||[]).length ? `<div class="foto-grid">${a.fotos.map((f,i)=>`<button type="button" class="foto-tile" data-foto="${i}"><img alt="Foto ${i+1}" src="${esc(f.thumb||'')}"></button>`).join('')}</div><div class="field-hint">Toque numa foto para ver em tamanho grande e baixar.</div>`
-      : `<div class="field-hint">Nenhuma foto nesta ação.</div>`}
+      : `<div class="field-hint">Nenhuma foto nesta ação.</div>`}`}
     <div class="footer-note">Lançado por ${esc(a.consultor||'—')} em ${fmtDataHora(a.criadoEm)}${a.updatedAt && a.updatedAt!==a.criadoEm ? ` · atualizado em ${fmtDataHora(a.updatedAt)}` : ''}</div>
     ${podeEditar(a) ? `<button class="btn btn-danger btn-block" id="adExcluir" style="margin-top:6px;">🗑️ Excluir esta ação</button>` : ''}`;
   document.getElementById('adVoltar').addEventListener('click', voltarLista);
@@ -2233,13 +2229,13 @@ function renderForm(){
       <button type="button" class="btn btn-sm btn-block" id="fmGps">📍 Preencher pelo GPS do celular</button>
       <div class="field-hint" id="fmGpsTxt" style="margin-top:4px;">Digite as coordenadas ou use o GPS estando no campo.</div>
     </div>
-    <div class="card" style="margin-top:12px;"><div class="section-title" style="margin-top:0;">${t.ic} ${t.um}</div>
+    ${t.f.length ? `<div class="card" style="margin-top:12px;"><div class="section-title" style="margin-top:0;">${t.ic} ${t.um}</div>
       <div class="grid2">${t.f.map(f=>campoForm(f, (a.campos||{})[f.k], 'fe_')).join('')}</div>
-    </div>
-    <div class="card" style="margin-top:12px;"><div class="section-title" style="margin-top:0;">📷 Fotos</div>
+    </div>` : ''}
+    ${F.tipo==='campo' ? '' : `<div class="card" style="margin-top:12px;"><div class="section-title" style="margin-top:0;">📷 Fotos</div>
       <label class="foto-vazia foto-add">📷 Tirar ou escolher fotos<input type="file" id="fmFotos" accept="image/*" multiple hidden></label>
       <div class="foto-grid" id="fmThumbs" style="margin-top:10px;"></div>
-    </div>
+    </div>`}
     <div class="field-hint" id="fmErro" style="color:var(--danger);margin-top:10px;"></div>
     <button class="btn btn-primary btn-block" id="fmSalvar" style="margin-top:10px;">${proposta?'📨 Enviar alteração':'✅ Salvar ação'}</button>
     <button class="btn btn-block" id="fmCancelar" style="margin-top:8px;">Cancelar</button>`;
@@ -2249,7 +2245,7 @@ function renderForm(){
   document.getElementById('fmVoltar').addEventListener('click', sair);
   document.getElementById('fmCancelar').addEventListener('click', sair);
   el.querySelectorAll('[data-fmtipo]').forEach(b=>b.addEventListener('click', ()=>{ F.tipo = b.dataset.fmtipo; STATE.formPronto = false; renderForm(); }));
-  document.getElementById('fmFotos').addEventListener('change', e=>{ for(const f of e.target.files) F.novas.push({ file:f, url:URL.createObjectURL(f) }); e.target.value=''; desenharThumbsForm(); });
+  const inFotos = document.getElementById('fmFotos'); if(inFotos) inFotos.addEventListener('change', e=>{ for(const f of e.target.files) F.novas.push({ file:f, url:URL.createObjectURL(f) }); e.target.value=''; desenharThumbsForm(); });
   document.getElementById('fmGps').addEventListener('click', ()=>{
     if(!navigator.geolocation){ toast("Este aparelho não fornece a localização"); return; }
     document.getElementById('fmGpsTxt').textContent = 'Buscando o GPS...';
