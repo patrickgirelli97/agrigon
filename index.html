@@ -1843,13 +1843,7 @@ const TIPOS = {
   campo:{ nome:'Campos de difusão', um:'Campo de difusão', ic:'🌱', tab:'campos', cor:'#1F6FD1', f:[] },
   placa:{ nome:'Emplacamentos de rodovia', um:'Placa de rodovia', ic:'🪧', tab:'placas', cor:'#C8920A', f:[] },
   dia:{ nome:'Dias de campo', um:'Dia de campo', ic:'👨‍🌾', tab:'dias', cor:'#B4652B', f:[], semGps:1 },
-  trein:{ nome:'Treinamentos', um:'Treinamento', ic:'🎓', tab:'treinamentos', cor:'#163A6B', f:[
-    { k:'tema', l:'Tema', ic:'📚', w:1 },
-    { k:'publico', l:'Público-alvo', ic:'👥' },
-    { k:'participantes', l:'Nº de participantes', ic:'🔢', t:'number' },
-    { k:'carga', l:'Carga horária (h)', ic:'⏱️', t:'number' },
-    { k:'instrutor', l:'Instrutor', ic:'🧑‍🏫' },
-    { k:'certificado', l:'Certificado', ic:'🏆', t:'select', o:['Sim','Não'] } ]}
+  trein:{ nome:'Treinamentos', um:'Treinamento', ic:'🎓', tab:'treinamentos', cor:'#163A6B', f:[], semGps:1 }
 };
 const TAB2TIPO = Object.fromEntries(Object.entries(TIPOS).map(([k,t])=>[t.tab,k]));
 const STATUS_ACAO = ['Planejado','Em andamento','Concluído'];
@@ -1889,6 +1883,17 @@ TIPOS.placa.gerais = [
   { k:'telefone', l:'Telefone', ic:'📞', t:'tel', ph:'(67) 99999-9999', emCampos:1 },
   { k:'area', l:'Área (ha)', ic:'📐', t:'number', emCampos:1 }
 ];
+// Dados gerais do Treinamento (sem status nem GPS).
+TIPOS.trein.gerais = [
+  { k:'parceiro', l:'Parceiro', ic:'🤝', req:1, emCampos:1 },
+  { k:'data', l:'Data', ic:'📅', t:'date', req:1 },
+  { k:'horario', l:'Horário', ic:'⏰', t:'time', emCampos:1 },
+  { k:'municipio', l:'Cidade', ic:'📍', req:1 },
+  { k:'local', l:'Local', ic:'🏡', ph:'Revenda, fazenda, auditório...', emCampos:1 },
+  { k:'telefone', l:'Telefone', ic:'📞', t:'tel', ph:'(67) 99999-9999', emCampos:1 },
+  { k:'apresentador', l:'Apresentador', ic:'🎤', emCampos:1 },
+  { k:'variedades', l:'Variedades', ic:'🌱', t:'variedades', w:1 }
+];
 // Dados gerais do Dia de campo (sem status, fotos ou GPS).
 TIPOS.dia.gerais = [
   { k:'parceiro', l:'Parceiro comercial', ic:'🤝', req:1, emCampos:1 },
@@ -1912,7 +1917,7 @@ Object.values(TIPOS).forEach(t=>t.f.concat(t.gerais||[]).forEach(f=>{ if(!ROTULO
 function tipoDe(a){ return TIPOS[a && a.tipo] || TIPOS.campo; }
 function tituloAcao(a){
   const c = a.campos||{};
-  return (a.tipo==='campo' && a.fazenda) || (a.tipo==='placa' && c.variedade) || (a.tipo==='dia' && c.parceiro) || a.cliente || c.tema || (c.rodovia ? c.rodovia + (c.km ? ' km '+c.km : '') : '') || c.produto || tipoDe(a).um;
+  return (a.tipo==='campo' && a.fazenda) || (a.tipo==='placa' && c.variedade) || ((a.tipo==='dia' || a.tipo==='trein') && c.parceiro) || a.cliente || c.tema || (c.rodovia ? c.rodovia + (c.km ? ' km '+c.km : '') : '') || c.produto || tipoDe(a).um;
 }
 function daSafra(a){ return (a.safra || SAFRA_PADRAO) === STATE.safraAtual; }
 function acoesDaSafra(){ return STATE.acoes.filter(daSafra); }
@@ -2036,14 +2041,14 @@ function acaoCardHTML(a){
       <div class="campo-meta">${c.parceiro?`<span>🤝 ${esc(c.parceiro)}</span>`:''}${c.volume?`<span>📦 ${esc(c.volume)}</span>`:''}${(a.fotos||[]).length?`<span>📷 ${a.fotos.length}</span>`:''}${pend ? '<span class="badge badge-dev">🔔 Alteração pendente</span>' : ''}</div>
     </div>`;
   }
-  if(a.tipo==='dia'){
-    const c = a.campos||{}, nv = (a.variedades||[]).length;
+  if(a.tipo==='dia' || a.tipo==='trein'){
+    const c = a.campos||{}, nv = (a.variedades||[]).length, cor = tipoDe(a).cor;
     const pend = (STATE.solicPendentes||[]).some(s=>s.status==='pendente' && s.campoId===a.id);
     return `
-    <div class="campo-card acao-card" data-id="${esc(a.id)}" style="border-left:5px solid ${TIPOS.dia.cor};">
+    <div class="campo-card acao-card" data-id="${esc(a.id)}" style="border-left:5px solid ${cor};">
       <div class="campo-material" style="font-size:18px;">${esc(tituloAcao(a))}</div>
       <div class="campo-sub">📅 ${fmtDate(a.data)}${c.horario?' · ⏰ '+esc(c.horario):''} · 📍 ${esc(a.municipio||'—')}</div>
-      <div class="campo-meta">${c.local?`<span>🏡 ${esc(c.local)}</span>`:''}${nv?`<span>🌱 ${nv} variedade(s)</span>`:''}${pend ? '<span class="badge badge-dev">🔔 Alteração pendente</span>' : ''}</div>
+      <div class="campo-meta">${c.local?`<span>🏡 ${esc(c.local)}</span>`:''}${c.apresentador?`<span>🎤 ${esc(c.apresentador)}</span>`:''}${nv?`<span>🌱 ${nv} variedade(s)</span>`:''}${pend ? '<span class="badge badge-dev">🔔 Alteração pendente</span>' : ''}</div>
     </div>`;
   }
   if(a.tipo==='campo'){
@@ -2101,14 +2106,14 @@ function renderListaTipo(tab){
       <h1 style="margin-bottom:2px;">${t.ic} ${t.nome}</h1>
       <div class="campo-sub">Safra ${esc(STATE.safraAtual)}, da mais recente para a mais antiga.${somenteLeitura()?'':' Toque em "+" para lançar.'}</div>
     </div></div>
-    ${k==='dia' || k==='placa' ? '' : `<div class="stat-row">${statsTipo(k, base).map(([v,l])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('')}</div>`}
+    ${k==='dia' || k==='placa' || k==='trein' ? '' : `<div class="stat-row">${statsTipo(k, base).map(([v,l])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('')}</div>`}
     <div class="hstack" style="gap:8px;margin-bottom:10px;">
       ${somenteLeitura() ? '' : `<button class="btn btn-sm btn-primary grow" id="ltNovo">➕ Nova ação</button>`}
       <button class="btn btn-sm grow" id="ltXlsx">📊 Excel</button>
       <button class="btn btn-sm grow" id="ltPdf">📄 PDF</button>
     </div>
-    <div class="searchbar"><span>🔎</span><input type="text" id="ltBusca" placeholder="${k==='campo' ? 'Buscar fazenda, cidade, produtor, variedade...' : k==='dia' ? 'Buscar parceiro, cidade, local, variedade...' : k==='placa' ? 'Buscar variedade, parceiro, local, contato...' : 'Buscar cliente, município, tema, consultor...'}" value="${esc(F.q)}"></div>
-    ${k==='campo' || k==='dia' || k==='placa' ? '' : `<div class="chip-scroll" style="margin-bottom:10px;">
+    <div class="searchbar"><span>🔎</span><input type="text" id="ltBusca" placeholder="${k==='campo' ? 'Buscar fazenda, cidade, produtor, variedade...' : k==='dia' || k==='trein' ? 'Buscar parceiro, cidade, local, variedade...' : k==='placa' ? 'Buscar variedade, parceiro, local, contato...' : 'Buscar cliente, município, tema, consultor...'}" value="${esc(F.q)}"></div>
+    ${k==='campo' || k==='dia' || k==='placa' || k==='trein' ? '' : `<div class="chip-scroll" style="margin-bottom:10px;">
       <button type="button" class="chip-opt ${!F.st&&!F.meus?'sel':''}" data-ltst="">Todas</button>
       ${STATUS_ACAO.map(s=>`<button type="button" class="chip-opt ${F.st===s?'sel':''}" data-ltst="${s}">${s}</button>`).join('')}
       <button type="button" class="chip-opt ${F.meus?'sel':''}" data-ltmeus="1">Minhas</button>
@@ -2116,7 +2121,7 @@ function renderListaTipo(tab){
     <div id="ltLista"></div>`;
   const desenhar = ()=>{
     const q = F.q.trim().toLowerCase();
-    const lista = base.filter(a=>(k==='campo' || k==='dia' || k==='placa' || !F.st || a.status===F.st) && (!F.meus || ehDono(a)) && (!q || textoBusca(a).includes(q))).sort(ordemData);
+    const lista = base.filter(a=>(k==='campo' || k==='dia' || k==='placa' || k==='trein' || !F.st || a.status===F.st) && (!F.meus || ehDono(a)) && (!q || textoBusca(a).includes(q))).sort(ordemData);
     const box = document.getElementById('ltLista');
     box.innerHTML = lista.length ? lista.map(acaoCardHTML).join('') : `<div class="empty-state"><div class="big">${t.ic}</div>${base.length?'Nenhuma ação encontrada.':'Nenhuma ação lançada nesta safra.'}</div>`;
     ligarCards(box);
