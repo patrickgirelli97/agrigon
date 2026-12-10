@@ -1841,15 +1841,7 @@ const Y0 = CABECALHO_PDF_ALTURA + 26; // primeira linha de texto abaixo do cabe�
 ------------------------------------------------------------------*/
 const TIPOS = {
   campo:{ nome:'Campos de difusão', um:'Campo de difusão', ic:'🌱', tab:'campos', cor:'#1F6FD1', f:[] },
-  placa:{ nome:'Emplacamentos de rodovia', um:'Placa de rodovia', ic:'🪧', tab:'placas', cor:'#C8920A', f:[
-    { k:'rodovia', l:'Rodovia', ic:'🛣️' },
-    { k:'km', l:'KM', ic:'📍' },
-    { k:'sentido', l:'Sentido', ic:'🧭', t:'select', o:['Norte','Sul','Leste','Oeste','Ambos'] },
-    { k:'tamanho', l:'Tamanho da placa', ic:'📏', t:'select', o:['2 x 1 m','3 x 2 m','4 x 3 m','Outdoor 9 x 3 m','Outro'] },
-    { k:'arte', l:'Arte / produto divulgado', ic:'🖼️' },
-    { k:'instalacao', l:'Data de instalação', ic:'🏗️', t:'date' },
-    { k:'conservacao', l:'Estado de conservação', ic:'🔧', t:'select', o:['Ótimo','Bom','Regular','Ruim'] },
-    { k:'validade', l:'Validade do contrato', ic:'⏳', t:'date' } ]},
+  placa:{ nome:'Emplacamentos de rodovia', um:'Placa de rodovia', ic:'🪧', tab:'placas', cor:'#C8920A', f:[] },
   dia:{ nome:'Dias de campo', um:'Dia de campo', ic:'👨‍🌾', tab:'dias', cor:'#B4652B', f:[], semGps:1 },
   trein:{ nome:'Treinamentos', um:'Treinamento', ic:'🎓', tab:'treinamentos', cor:'#163A6B', f:[
     { k:'tema', l:'Tema', ic:'📚', w:1 },
@@ -1886,6 +1878,17 @@ TIPOS.campo.gerais = [
   { k:'populacao', l:'População (plantas/ha)', ic:'🌱', t:'number', emCampos:1 },
   { k:'obs', l:'Observações', ic:'📝', t:'area', w:1 }
 ];
+// Dados gerais da Placa (a variedade é o destaque na lista).
+TIPOS.placa.gerais = [
+  { k:'variedade', l:'Variedade', ic:'🌱', t:'variedade1', req:1, emCampos:1 },
+  { k:'data', l:'Data do emplacamento', ic:'📅', t:'date', req:1 },
+  { k:'volume', l:'Volume', ic:'📦', ph:'Ex.: 500 sacas', emCampos:1 },
+  { k:'parceiro', l:'Parceiro', ic:'🤝', emCampos:1 },
+  { k:'local', l:'Local', ic:'🏡', ph:'Rodovia, km, fazenda...', emCampos:1 },
+  { k:'contato', l:'Contato', ic:'👤', ph:'Nome da pessoa', emCampos:1 },
+  { k:'telefone', l:'Telefone', ic:'📞', t:'tel', ph:'(67) 99999-9999', emCampos:1 },
+  { k:'area', l:'Área (ha)', ic:'📐', t:'number', emCampos:1 }
+];
 // Dados gerais do Dia de campo (sem status, fotos ou GPS).
 TIPOS.dia.gerais = [
   { k:'parceiro', l:'Parceiro comercial', ic:'🤝', req:1, emCampos:1 },
@@ -1909,7 +1912,7 @@ Object.values(TIPOS).forEach(t=>t.f.concat(t.gerais||[]).forEach(f=>{ if(!ROTULO
 function tipoDe(a){ return TIPOS[a && a.tipo] || TIPOS.campo; }
 function tituloAcao(a){
   const c = a.campos||{};
-  return (a.tipo==='campo' && a.fazenda) || (a.tipo==='dia' && c.parceiro) || a.cliente || c.tema || (c.rodovia ? c.rodovia + (c.km ? ' km '+c.km : '') : '') || c.produto || tipoDe(a).um;
+  return (a.tipo==='campo' && a.fazenda) || (a.tipo==='placa' && c.variedade) || (a.tipo==='dia' && c.parceiro) || a.cliente || c.tema || (c.rodovia ? c.rodovia + (c.km ? ' km '+c.km : '') : '') || c.produto || tipoDe(a).um;
 }
 function daSafra(a){ return (a.safra || SAFRA_PADRAO) === STATE.safraAtual; }
 function acoesDaSafra(){ return STATE.acoes.filter(daSafra); }
@@ -2020,6 +2023,21 @@ function desenharMapa(lista){
    7b) LISTA DE UM TIPO (Campos, Placas, Dias de campo, Treinamentos)
 ------------------------------------------------------------------*/
 function acaoCardHTML(a){
+  if(a.tipo==='placa'){
+    const c = a.campos||{}, foto = (a.fotos||[])[0];
+    const pend = (STATE.solicPendentes||[]).some(s=>s.status==='pendente' && s.campoId===a.id);
+    return `
+    <div class="campo-card acao-card" data-id="${esc(a.id)}" style="border-left:5px solid ${TIPOS.placa.cor};">
+      <div class="campo-top">
+        <div class="grow">
+          <div class="campo-material" style="font-size:18px;">🌱 ${esc(tituloAcao(a))}</div>
+          <div class="campo-sub">📅 ${fmtDate(a.data)}${c.local?' · 🏡 '+esc(c.local):''}</div>
+        </div>
+        ${foto && foto.thumb ? `<img class="acao-thumb" alt="" src="${esc(foto.thumb)}">` : ''}
+      </div>
+      <div class="campo-meta">${c.parceiro?`<span>🤝 ${esc(c.parceiro)}</span>`:''}${c.volume?`<span>📦 ${esc(c.volume)}</span>`:''}${(a.fotos||[]).length?`<span>📷 ${a.fotos.length}</span>`:''}${pend ? '<span class="badge badge-dev">🔔 Alteração pendente</span>' : ''}</div>
+    </div>`;
+  }
   if(a.tipo==='dia'){
     const c = a.campos||{}, nv = (a.variedades||[]).length;
     const pend = (STATE.solicPendentes||[]).some(s=>s.status==='pendente' && s.campoId===a.id);
@@ -2085,14 +2103,14 @@ function renderListaTipo(tab){
       <h1 style="margin-bottom:2px;">${t.ic} ${t.nome}</h1>
       <div class="campo-sub">Safra ${esc(STATE.safraAtual)}, da mais recente para a mais antiga.${somenteLeitura()?'':' Toque em "+" para lançar.'}</div>
     </div></div>
-    ${k==='dia' ? '' : `<div class="stat-row">${statsTipo(k, base).map(([v,l])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('')}</div>`}
+    ${k==='dia' || k==='placa' ? '' : `<div class="stat-row">${statsTipo(k, base).map(([v,l])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('')}</div>`}
     <div class="hstack" style="gap:8px;margin-bottom:10px;">
       ${somenteLeitura() ? '' : `<button class="btn btn-sm btn-primary grow" id="ltNovo">➕ Nova ação</button>`}
       <button class="btn btn-sm grow" id="ltXlsx">📊 Excel</button>
       <button class="btn btn-sm grow" id="ltPdf">📄 PDF</button>
     </div>
-    <div class="searchbar"><span>🔎</span><input type="text" id="ltBusca" placeholder="${k==='campo' ? 'Buscar fazenda, cidade, produtor, variedade...' : k==='dia' ? 'Buscar parceiro, cidade, local, variedade...' : 'Buscar cliente, município, tema, consultor...'}" value="${esc(F.q)}"></div>
-    ${k==='campo' || k==='dia' ? '' : `<div class="chip-scroll" style="margin-bottom:10px;">
+    <div class="searchbar"><span>🔎</span><input type="text" id="ltBusca" placeholder="${k==='campo' ? 'Buscar fazenda, cidade, produtor, variedade...' : k==='dia' ? 'Buscar parceiro, cidade, local, variedade...' : k==='placa' ? 'Buscar variedade, parceiro, local, contato...' : 'Buscar cliente, município, tema, consultor...'}" value="${esc(F.q)}"></div>
+    ${k==='campo' || k==='dia' || k==='placa' ? '' : `<div class="chip-scroll" style="margin-bottom:10px;">
       <button type="button" class="chip-opt ${!F.st&&!F.meus?'sel':''}" data-ltst="">Todas</button>
       ${STATUS_ACAO.map(s=>`<button type="button" class="chip-opt ${F.st===s?'sel':''}" data-ltst="${s}">${s}</button>`).join('')}
       <button type="button" class="chip-opt ${F.meus?'sel':''}" data-ltmeus="1">Minhas</button>
@@ -2100,7 +2118,7 @@ function renderListaTipo(tab){
     <div id="ltLista"></div>`;
   const desenhar = ()=>{
     const q = F.q.trim().toLowerCase();
-    const lista = base.filter(a=>(k==='campo' || k==='dia' || !F.st || a.status===F.st) && (!F.meus || ehDono(a)) && (!q || textoBusca(a).includes(q))).sort(ordemData);
+    const lista = base.filter(a=>(k==='campo' || k==='dia' || k==='placa' || !F.st || a.status===F.st) && (!F.meus || ehDono(a)) && (!q || textoBusca(a).includes(q))).sort(ordemData);
     const box = document.getElementById('ltLista');
     box.innerHTML = lista.length ? lista.map(acaoCardHTML).join('') : `<div class="empty-state"><div class="big">${t.ic}</div>${base.length?'Nenhuma ação encontrada.':'Nenhuma ação lançada nesta safra.'}</div>`;
     ligarCards(box);
@@ -2213,6 +2231,7 @@ function campoForm(f, v, pre){
   let inp;
   if(f.t==='select') inp = `<select id="${id}"><option value=""></option>${f.o.map(o=>`<option ${String(val)===o?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
   else if(f.t==='area') inp = `<textarea id="${id}">${esc(val)}</textarea>`;
+  else if(f.t==='variedade1') inp = `<input id="${id}" type="text" list="dlVariedades" autocomplete="off" placeholder="Digite ou escolha da lista" value="${esc(val)}"><datalist id="dlVariedades">${STATE.catVariedades.slice().sort((x,y)=>x.localeCompare(y,'pt-BR')).map(n=>`<option value="${esc(n)}"></option>`).join('')}</datalist>`;
   else if(f.t==='variedades') return `<div class="field span2"><label for="fmVarNome"><span class="lbl-ic">${f.ic}</span>${esc(f.l)}</label>
       <div id="fmVarSel" class="var-lista" style="margin-bottom:8px;"></div>
       <div class="hstack" style="gap:8px;"><input id="fmVarNome" type="text" placeholder="Digite ou escolha da lista" autocomplete="off" style="flex:1;min-width:0;"><button type="button" class="btn btn-primary" id="fmVarAdd" style="flex:none;">＋ Adicionar</button></div>
@@ -2318,7 +2337,9 @@ async function salvarFormAcao(){
     const conv = (f, x)=> f.t==='number' ? (x==='' ? null : (isNaN(num(x)) ? x : num(x))) : x;
     geraisDe(F.tipo).forEach(f=>{
       if(f.t==='variedades'){ dados.variedades = F.variedades.slice(); adicionarAoCatalogo(F.variedades.map(x=>x.nome)); return; }
-      const x = conv(f, v('fc_'+f.k)); if(f.emCampos) dados.campos[f.k] = x; else dados[f.k] = x; });
+      let x = conv(f, v('fc_'+f.k));
+      if(f.t==='variedade1' && x){ x = x.replace(/\s+/g,' '); x = STATE.catVariedades.find(n=>normVar(n)===normVar(x)) || x; adicionarAoCatalogo([x]); }
+      if(f.emCampos) dados.campos[f.k] = x; else dados[f.k] = x; });
     t.f.forEach(f=>{ dados.campos[f.k] = conv(f, v('fe_'+f.k)); });
     const agora = new Date().toISOString();
     if(atual){
