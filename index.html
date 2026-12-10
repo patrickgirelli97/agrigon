@@ -533,7 +533,7 @@ const FIRESTORE_COLLECTION = "acoes_agrigon";   // as ações de difusão
 const CATALOGO_COLLECTION  = "config_agrigon";  // usuários e senhas (resumos)
 const FOTOS_COLLECTION     = "fotos_agrigon";   // fotos em tamanho cheio
 const ALTERACOES_COLLECTION = "alteracoes_agrigon"; // pedidos de alteração (🔔)
-const SAFRA_PADRAO = "2026/27";
+const SAFRA_PADRAO = "2026/27 MS";
 
 /* ---------------------------------------------------------------
    2) ESTADO GLOBAL
@@ -824,11 +824,14 @@ function bloqueadoLeitura(acao){
   toast(`👁️ Seu acesso é somente visualizar${acao ? ` — não é possível ${acao}` : ''}.`);
   return true;
 }
+// Safras a partir de 2026/27, cada uma dividida em MS e RS.
 function listaSafras(){
   const y = new Date().getFullYear(), out = [];
-  for(let a=2024; a<=y+4; a++) out.push(`${a}/${String((a+1)%100).padStart(2,'0')}`);
+  for(let a=2026; a<=Math.max(y,2026)+4; a++){ const s = `${a}/${String((a+1)%100).padStart(2,'0')}`; out.push(s+' MS', s+' RS'); }
   return out;
 }
+// Ações antigas gravadas sem MS/RS (ex.: "2026/27") contam como MS.
+function safraDe(x){ const s = (x && x.safra) || SAFRA_PADRAO; return /\s(MS|RS)$/.test(s) ? s : s + ' MS'; }
 function ehDono(campo){ return !!campo && mesmoConsultor(campo.consultor, STATE.consultor); }
 // Grava direto: só quem lançou a ação (e que não esteja como "somente visualizar").
 function podeEditar(campo){ return ehDono(campo) && !somenteLeitura(); }
@@ -1417,7 +1420,7 @@ function entrarLembrado(saved){
   if(!autorizado) return false;
   STATE.consultor = autorizado;
   // Safra 2026/27 passa a ser a padrão — quem ainda estava em 2025/26 é migrado.
-  STATE.safraAtual = (!saved.safra || saved.safra==="2025/26") ? SAFRA_PADRAO : saved.safra;
+  STATE.safraAtual = (!saved.safra || !listaSafras().includes(saved.safra)) ? SAFRA_PADRAO : saved.safra;
   if(saved.safra!==STATE.safraAtual || saved.nome!==autorizado) saveConsultorLocal({ nome:autorizado, safra:STATE.safraAtual });
   showApp();
   return true;
@@ -1534,9 +1537,9 @@ function renderAll(){
 function abrirSeletorSafra(){
   openModal(`
     <h3>🗓️ Safra</h3>
-    <p class="field-hint" style="margin-bottom:10px;">O app mostra só as ações da safra escolhida. Para juntar safras, use 📈 Relatórios › Todas as safras.</p>
+    <p class="field-hint" style="margin-bottom:10px;">O app mostra só as ações da safra escolhida.</p>
     <div class="vstack" style="gap:6px;">
-      ${listaSafras().map(sf=>{ const n = STATE.acoes.filter(c=>(c.safra||SAFRA_PADRAO)===sf).length;
+      ${listaSafras().map(sf=>{ const n = STATE.acoes.filter(c=>safraDe(c)===sf).length;
         return `<button type="button" class="btn btn-block ${sf===STATE.safraAtual?'btn-primary':''}" data-escsafra="${sf}" style="justify-content:space-between;">${sf}<span style="font-weight:500;font-size:12px;">${n?n+' ação(ões)':''}</span></button>`; }).join('')}
     </div>
     <button class="btn btn-block" style="margin-top:10px;" id="safraFechar">Fechar</button>`);
@@ -1919,7 +1922,7 @@ function tituloAcao(a){
   const c = a.campos||{};
   return (a.tipo==='campo' && a.fazenda) || (a.tipo==='placa' && c.variedade) || ((a.tipo==='dia' || a.tipo==='trein') && c.parceiro) || a.cliente || c.tema || (c.rodovia ? c.rodovia + (c.km ? ' km '+c.km : '') : '') || c.produto || tipoDe(a).um;
 }
-function daSafra(a){ return (a.safra || SAFRA_PADRAO) === STATE.safraAtual; }
+function daSafra(a){ return safraDe(a) === STATE.safraAtual; }
 function acoesDaSafra(){ return STATE.acoes.filter(daSafra); }
 function ordemData(a,b){ return String(b.data||'').localeCompare(String(a.data||'')) || String(b.criadoEm||'').localeCompare(String(a.criadoEm||'')); }
 function valorCampo(f, v){
@@ -2446,7 +2449,7 @@ async function baixarFotosZip(lista, nome){
 ------------------------------------------------------------------*/
 function filtrarRelatorio(){
   const R = STATE.relFiltro, q = R.q.trim().toLowerCase();
-  return STATE.acoes.filter(a=>(R.safra==='*' || (a.safra||SAFRA_PADRAO)===(R.safra||STATE.safraAtual)) && (!R.tipo || a.tipo===R.tipo)
+  return STATE.acoes.filter(a=>(R.safra==='*' || safraDe(a)===(R.safra||STATE.safraAtual)) && (!R.tipo || a.tipo===R.tipo)
     && (!R.de || (a.data||'')>=R.de) && (!R.ate || (a.data||'')<=R.ate) && (!R.mun || a.municipio===R.mun)
     && (!R.cons || mesmoConsultor(a.consultor, R.cons)) && (!R.st || a.status===R.st) && (!q || textoBusca(a).includes(q)))
     .sort((a,b)=>String(a.data||'').localeCompare(String(b.data||'')));
